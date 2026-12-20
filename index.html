@@ -9,7 +9,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1e2126;--ink:#f1efe9;--mute:#9a9a94;--line:#2c3036;--acc:#4cc2a5;--acc2:#1b2d2a;--warn:#e89a62}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -18,17 +18,22 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacS
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
 h1{font-size:20px;margin:0 0 2px}
 .dates{font-size:13px;color:var(--mute);margin-bottom:8px}
-#q{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+#q{margin-top:8px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:8px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
+@media(max-height:760px){header{position:static}}
+.chip.city{font-weight:650}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 <header>
 <h1 id="ttl">Vietnam trip</h1>
 <div class="dates" id="dates"></div>
+<div class="lbl">City</div><div class="chips" id="cities"></div>
+<div class="lbl">Type</div><div class="chips" id="chips"></div>
+<div class="lbl">Distance from hotel</div><div class="chips" id="dist"></div>
 <input id="q" type="search" placeholder="Search places, dishes, notes" autocomplete="off">
-<div class="chips" id="chips"></div>
 </header>
 <style>
 main{padding:12px 14px}
@@ -60,7 +65,7 @@ nav button{flex:1;border:0;background:none;color:var(--mute);font-size:12px;padd
 nav button b{display:block;font-size:15px;color:inherit}
 nav button.on{color:var(--acc);background:var(--acc2)}
 </style>
-<nav id="nav"></nav>
+
 <script>
 var CITIES=[
 {id:"hcmc",name:"Ho Chi Minh City",short:"Saigon",sub:"19-24 Dec",dates:"19-24 Dec 2026",from:"Silverland May Hotel",q:"Ho Chi Minh City"},
@@ -389,7 +394,9 @@ ha:[
 ],
 nz:[]
 };
-var city="hcmc",cat="all",qs="",saved={},sortNear=true;
+var city="hcmc",cat="all",dst="any",qs="",saved={},sortNear=true;
+var DIST=[["any","Any"],["walk","Walkable (15 min or less)"],["d10","Up to 10 min drive"],["d20","10-20 min drive"],["far","20+ min drive"]];
+function inDist(p){if(dst==="any")return true;var w=isNum(p.walk)?Number(p.walk):null,d=isNum(p.drive)?Number(p.drive):null;if(d===null&&w===null)return false;if(dst==="walk")return w!==null&&w<=15;if(d===null)return false;if(dst==="d10")return d<=10;if(dst==="d20")return d>10&&d<=20;return d>20}
 try{saved=JSON.parse(localStorage.getItem("vn-saved")||"{}")}catch(e){saved={}}
 function persist(){try{localStorage.setItem("vn-saved",JSON.stringify(saved))}catch(e){}}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -415,6 +422,7 @@ function render(){
   var shown=all.filter(function(p){
     if(cat==="saved"&&!saved[p.k])return false;
     if(cat!=="all"&&cat!=="saved"&&p.cat!==cat)return false;
+    if(!inDist(p))return false;
     if(ql&&(p.name+" "+p.what+" "+p.note+" "+p.hrs).toLowerCase().indexOf(ql)<0)return false;
     return true;
   });
@@ -458,14 +466,26 @@ function chips(){
   [["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["t","Toilets"],["saved","♥ Saved"]].forEach(function(x){
     var b=el("button","chip"+(cat===x[0]?" on":""),x[1]);b.onclick=function(){cat=x[0];chips();render();window.scrollTo(0,0)};C.appendChild(b)});var so=el("button","chip"+(sortNear?" on":""),"↕ Closest first");so.onclick=function(){sortNear=!sortNear;chips();render()};C.appendChild(so);
 }
+function dchips(){
+  var C=document.getElementById("dist");C.textContent="";
+  DIST.forEach(function(x){var b=el("button","chip"+(dst===x[0]?" on":""),x[1]);b.onclick=function(){dst=x[0];dchips();render()};C.appendChild(b)});
+}
+var cityOpen=false;
 function nav(){
-  var N=document.getElementById("nav");N.textContent="";
+  var N=document.getElementById("cities");N.textContent="";
+  var cur=CITIES.filter(function(c){return c.id===city})[0];
+  if(!cityOpen){
+    var b=el("button","chip city on",cur.short+" ("+cur.sub+")");b.onclick=function(){cityOpen=true;nav()};N.appendChild(b);
+    var m=el("button","chip","Change city ▾");m.onclick=function(){cityOpen=true;nav()};N.appendChild(m);
+    return;
+  }
   CITIES.forEach(function(c){
-    var b=el("button",city===c.id?"on":"");var t=el("b",null,c.short);b.appendChild(t);b.appendChild(document.createTextNode(c.sub));
-    b.onclick=function(){city=c.id;nav();render();window.scrollTo(0,0)};N.appendChild(b)});
+    var b=el("button","chip city"+(city===c.id?" on":""),c.short+" ("+c.sub+")");
+    b.onclick=function(){city=c.id;cityOpen=false;try{localStorage.setItem("vn-city",c.id)}catch(e){}nav();render();window.scrollTo(0,0)};N.appendChild(b)});
 }
 document.getElementById("q").addEventListener("input",function(e){qs=e.target.value;render()});
-nav();chips();render();
+try{var sc=localStorage.getItem("vn-city");if(sc&&CITIES.some(function(c){return c.id===sc}))city=sc}catch(e){}
+nav();chips();dchips();render();
 </script>
 </body>
 </html>
