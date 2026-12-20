@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vietnam trip guide</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#e4e1d8;--acc:#0e7c66;--acc2:#e8f3f0;--warn:#b4531a}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1e2126;--ink:#f1efe9;--mute:#9a9a94;--line:#2c3036;--acc:#4cc2a5;--acc2:#1b2d2a;--warn:#e89a62}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 0 2px}
+.dates{font-size:13px;color:var(--mute);margin-bottom:8px}
+#q{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<header>
+<h1 id="ttl">Vietnam trip</h1>
+<div class="dates" id="dates"></div>
+<input id="q" type="search" placeholder="Search places, dishes, notes" autocomplete="off">
+<div class="chips" id="chips"></div>
+</header>
+<style>
+main{padding:12px 14px}
+.cnt{font-size:13px;color:var(--mute);margin:2px 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nm{font-size:17px;font-weight:650;line-height:1.25}
+.save{flex:none;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);cursor:pointer;padding:0 2px}
+.save.on{color:#d6455d}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--acc2);color:var(--acc)}
+.tag.p{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.ds{font-size:15px;margin:2px 0 6px}
+.sm{font-size:13.5px;color:var(--mute);margin:3px 0}
+.sm b{color:var(--ink);font-weight:600}
+.act{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.btn{flex:1;min-width:84px;text-align:center;padding:10px 8px;border-radius:12px;font-size:14.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+.btn.m{background:var(--acc);border-color:var(--acc);color:#fff}
+.warn{color:var(--warn)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.note{font-size:12.5px;color:var(--mute);margin:0 2px 10px}
+</style>
+<main><div class="cnt" id="cnt"></div><div class="note" id="note"></div><div id="list"></div></main>
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--mute);font-size:12px;padding:6px 2px;cursor:pointer;border-radius:10px}
+nav button b{display:block;font-size:15px;color:inherit}
+nav button.on{color:var(--acc);background:var(--acc2)}
+</style>
+<nav id="nav"></nav>
+<script>
+var CITIES=[
+{id:"hcmc",name:"Ho Chi Minh City",short:"Saigon",sub:"19-24 Dec",dates:"19-24 Dec 2026",from:"Silverland May Hotel",q:"Ho Chi Minh City"},
+{id:"cr",name:"Cam Ranh",short:"Cam Ranh",sub:"24-29 Dec",dates:"24-29 Dec 2026",from:"Radisson Blu Resort",q:"Cam Ranh"},
+{id:"nt",name:"Nha Trang day trips",short:"Nha Trang",sub:"day trips",dates:"day trips from Cam Ranh, 24-29 Dec",from:"Radisson Blu Resort (assumed)",q:"Nha Trang"},
+{id:"ha",name:"Hoi An",short:"Hoi An",sub:"29 Dec-3 Jan",dates:"29 Dec 2026 - 3 Jan 2027",from:"Lantana Riverside",q:"Hoi An"}
+];
+var CATS={s:"Street food",n:"Nice dining",c:"Casual dining",k:"Shopping",u:"Things to do",t:"Toilets"};
+/* row: [cat,name,what,price,level,stars,reviews,hours,note,walk,drive,website,instagram] */
+var D={
+hcmc:[
+["c","One River - Mekong Eatery","Mekong-inspired Vietnamese, Lao and Cambodian dishes","200,000-600,000","$$","4.9","460","Tue-Sun 10 AM-2 PM, 5-10 PM","Mango sticky rice, banh xeo; reservations accepted","2","4","http://www.oneriver.vn/",""],
+["s","Đỉnh Bread & Tea","Charcoal-grilled pork banh mi made to order","Under 100,000","$","4.9","583","6:30 AM-10 PM","Counter and takeaway","36","13","https://banhmidinh.com/",""],
+["s","Bánh Mì The One","Banh mi and vegan options near Ben Thanh Market","Under 100,000","$","4.9","2,443","7 AM-5 PM","Sidewalk seating, busiest Saturday","21","9","",""],
+["s","Hủ Tiếu Hồng Phát","Michelin-recognised hu tieu noodles, braised duck leg soup","100,000-200,000","$","4.9","2,516","7:30 AM-1 AM","Open late","21","9","https://hutieuhongphat.com/","https://www.instagram.com/hutieuhongphat/"],
+["s","Bánh Mì Phố Cổ 159","Hoi An-style banh mi, crispy pork and chicken","Under 100,000","$","4.8","389","Mon-Sat 6 AM-9 PM","Closed Sunday","33","12","http://banhmiphoco159.vn/",""],
+["s","Bánh Mì Mẹ Ỉn","Skewer and pork rib banh mi in an alley","100,000-200,000","$","4.8","4,594","9 AM-9:30 PM","Alley beside Ben Thanh Market","15","7","",""],
+["s","Phở Việt Nam","Slow-simmered chicken and beef pho","100,000-200,000","$","4.8","4,043","Open 24 hours","Cash only. Rating unverified: Google shows 4.5 for one branch","","","https://www.phovietnam.vn/",""],
+["s","Phở Phát Tài","Northern-style beef pho","100,000-200,000","$","4.7","865","6 AM-3 AM","Open very late","28","10","",""],
+["s","Bánh Mì Bà Huynh","Famous banh mi counter","Under 100,000","$","4.5","3,747","6 AM-10 PM","No reservations","36","13","https://banhmibahuynh.vn/",""],
+["s","Ho Thi Ky Food Street","Crowded local night market; fresh fish, smoothies, snacks","Not listed","$*","4.4","3,897","5-10 PM","Away from the tourist centre","55","18","",""],
+["s","Ben Nghe Street Food","Food court with 30+ stalls, rooftop terrace, live music","100,000-200,000","$","4.3","13,593","9 AM-1 AM","Easy first night, central","11","6","",""],
+["s","Vinh Khanh Food Street","Saigon's famous snail and seafood strip, open-air eateries","Not listed","$*","4.3","1,202","Not listed","Go hungry, order small plates at several stalls","31","11","",""],
+["s","Pho Hung","Classic pho, fast service","Under 100,000","$","4.3","4,405","6 AM-1 AM","Reservations accepted","39","13","https://www.phohung.vn/",""],
+["s","Bánh mì Bùi Thị Xuân","Generous banh mi with crisp warm bread","Under 100,000","$","4.1","796","5:30 AM-11 PM","Walk-in only","","","",""],
+["s","Bánh Mì Huynh Hoa","Loaded roast pork banh mi, long queue","Under 100,000","$","4.0","8,042","6 AM-10 PM","Expect a line, no reservations","24","10","https://banhmihuynhhoa.vn/",""],
+["n","NÔM Dining","Michelin-selected, regional Vietnamese small plates","1,000,000+","$$$","4.9","474","Tue-Sun 4:30-11 PM","Reservations required","37","13","https://nomdining.com/","https://www.instagram.com/nomdining/"],
+["n","The Albion by Kirk Westaway","23rd-floor fine dining with skyline views, Hotel des Arts Saigon","1,000,000+","$$$","4.9","563","5:30-11:30 PM; 25 Dec also 12-2 PM","Dinner reservations recommended","13","6","https://www.hoteldesartssaigon.com/restaurants-bars/the-albion-restaurant/",""],
+["n","Cloud Nine Restaurant","10th floor, 360-degree views, Vietnamese and international fine dining","1,000,000+","$$$","4.9","657","11:30 AM-11 PM","Live music, reservations recommended","18","8","https://saigon.cloudninerestaurants.com/",""],
+["n","The Capital Grille","50th floor of Bitexco Tower, dry-aged steaks and seafood towers","1,000,000+","$$$","4.9","56","11:30 AM-2:30 PM, 5:30-9:30 PM","Reservations accepted","13","6","https://thecapitalgrille.vn/","https://www.instagram.com/thecapitalgrille.vn/"],
+["n","East Restaurant by Ngo Thanh Hoa","MasterChef-led seasonal Vietnamese tasting","1,000,000+","$$$","4.9","282","11:30 AM-2 PM, 5:30-11 PM","Reservations recommended","28","10","https://eastbyngothanhhoa.com/","https://www.instagram.com/eastbyngothanhhoa/"],
+["n","SÂM Saigon","14-course tasting and cocktails","1,000,000+","$$$","4.9","791","Tue-Fri 6 PM-12 AM, Sat-Sun 5:30 PM-12 AM","Reservations often required","37","13","",""],
+["n","Å by TUNG","Tasting menu dinner","1,000,000+","$$$","4.8","924","Tue-Sun 6-11:30 PM","Open 24-25 Dec, reserve","34","12","https://www.abytung.com/",""],
+["n","ST25 by KOTO","Modern Vietnamese at Sofitel Saigon Plaza","1,000,000+","$$$","4.8","747","Mon-Fri 6-10 PM, Sat-Sun 12-10 PM","Reservations accepted","10","6","https://sofitel-saigon-plaza.com/restaurants-bars/st25-by-koto/",""],
+["n","Madame Lam","Michelin-selected Vietnamese with French touches","Not listed","$$$*","4.8","2,077","7 AM-10 PM","Further out, book ahead","76","18","https://madamelam.com/",""],
+["n","Noir. Dining in the Dark","Multi-course set menu eaten in total darkness, served by visually impaired staff","1,000,000+","$$$","4.7","1,656","Tue-Sun 5:30-11 PM","Reservations strongly recommended","21","9","http://www.noirdininginthedark.com/","https://www.instagram.com/noir.dininginthedarksaigon/"],
+["n","SENS Dine & Wine","52nd floor of Bitexco Tower, European, panoramic views","1,000,000+","$$$","4.7","679","10 AM-2 PM, 4-11 PM","Reservations recommended","13","6","http://sens-dining.com/","https://www.instagram.com/sensdineandwine/"],
+["n","Quince Saigon","Wood-fired modern European","1,000,000+","$$$","4.7","1,199","5:30-10:30 PM","Reservations required","24","10","http://quincesaigon.com/","https://www.instagram.com/quincesaigon/"],
+["n","CoCo Dining","Innovative Vietnamese set menu","1,000,000+","$$$","4.6","593","5:30-11 PM","Live music Saturdays","20","8","https://cocosgn.com/",""],
+["n","Le Corto","French bistro, beef Wellington","1,000,000+","$$$","4.5","1,364","Mon-Fri, Sun 11 AM-2:30 PM, 5:30-10:30 PM; Sat dinner only","Reserve ahead","3","4","http://lecortovietnam.com/","https://www.instagram.com/le_corto_saigon/"],
+["n","Anan Saigon","One-Michelin-star street-food reimagined","1,000,000+","$$$","4.1","2,514","Tue-Sun 5-11 PM","Reservations required","13","6","http://anansaigon.com/","https://www.instagram.com/anansaigon/"],
+["c","De Tham Restaurant","Vietnamese with many vegetarian options; braised eggplant, banh xeo","200,000-400,000","$$","4.9","15,916","10 AM-12 AM","Counter service. Review count unverified","28","10","",""],
+["c","Hoang's Kitchen","Vietnamese and vegan; green mango salad, egg coffee","100,000-600,000","$$","4.9","22,687","10 AM-11:30 PM","Fast service, seats 180. Review count unverified","","","https://hoangsrestaurant.com/",""],
+["c","Tung's Restaurant","Northern Vietnamese and vegetarian; stir-fried noodles, bun them","100,000-300,000","$$","4.9","15,997","10 AM-11:30 PM","Reservations accepted","18","8","https://www.tungsrestaurant.com/",""],
+["c","A Taste of Saigon Kitchen","Broken rice with grilled chicken, beef pho, clay-pot shrimp curry","200,000-400,000","$$","4.9","5,158","10 AM-11:30 PM","Busiest Friday evenings","","","https://www.atasteofsaigon.vn/","https://www.instagram.com/a_taste_of_saigon/"],
+["c","Hanoi Kitchen","Chicken pho, bun cha, egg coffee","100,000-200,000","$","4.9","904","10 AM-10 PM","Reservations accepted","","","",""],
+["c","A Taste Of Saigon - Old Market","Broken rice, pomelo salad, egg coffee","200,000-400,000","$$","4.9","7,885","9:30 AM-10 PM","Reservations accepted","10","6","https://www.atasteofsaigon.vn/","https://www.instagram.com/a_taste_of_saigon/"],
+["c","Home Saigon","Southern specialties in an alley off Pham Ngu Lao; broken rice, spring rolls, coconut coffee","200,000-500,000","$$","4.8","5,137","9 AM-10:30 PM","Reservations accepted","26","10","https://homesaigon.info/","https://www.instagram.com/homesaigonrestaurant/"],
+["c","Cơm Niêu Cyclo Resto","Southern dishes, grilled beef in betel leaf","100,000-300,000","$$","4.7","1,986","11 AM-9:30 PM","Kids menu, reservations accepted","21","9","http://www.cycloresto.vn/",""],
+["c","Bếp Mẹ Ỉn","Southern family-style dishes in an alley beside Ben Thanh Market; banh xeo, morning glory","100,000-300,000","$$","4.6","13,793","10:30 AM-10:30 PM","Very busy, reservations accepted","14","7","https://bep.mein.vn/",""],
+["c","Den Long","Hue-inspired home cooking; lotus-leaf rice, caramelised catfish","100,000-300,000","$$","4.6","3,896","Mon-Thu 11:30 AM-10 PM, Fri-Sun 11 AM-10 PM","Book dinner","29","11","https://www.denlongrestaurant.com/",""],
+["c","Vo Roof","Modern Vietnamese kitchen with a rooftop bar and city views","100,000-200,000","$","4.6","1,552","Kitchen 10 AM-10 PM, bar to 11 PM","Happy hour 12-7 PM","13","6","https://facebook.com/voroof/",""],
+["c","MANA Station","Pho, fried rice, spring rolls","100,000-200,000","$","4.6","862","Mon-Sat 7 AM-10 PM","Closed Sunday","5","4","https://manaquan.com/",""],
+["c","My Banh Mi","Banh mi, pho and bo kho in a clean sit-down room","200,000-300,000","$$","4.6","3,965","9:30 AM-7:30 PM","Good first-timer intro","6","5","http://mybanhmivn.com/","https://www.instagram.com/mybanhmivn/"],
+["c","Hoa Túc Saigon","Contemporary Vietnamese in a former opium refinery","300,000-900,000","$$","4.5","2,742","11 AM-10:30 PM","Cooking classes, book ahead","2","3","http://www.hoatuc.com/","https://www.instagram.com/hoatucrestaurant/"],
+["k","Été Project","Women's dresses, high-quality fabrics","","","5.0","368","10:30 AM-9 PM","Inside an apartment building","","","",""],
+["k","Inspirée Vintage","Curated vintage clothes and propaganda posters","","","5.0","1,083","9:30 AM-10:30 PM","Small shop","29","11","",""],
+["k","111 Concept Store","Vintage and local designers, three floors","","","5.0","527","10 AM-9 PM","In the Cho Cu area","13","6","",""],
+["k","THUY DESIGN HOUSE","Art-led clothing boutique, good souvenirs","","","4.9","140","10 AM-8 PM","Cards accepted","8","5","",""],
+["k","Rue Miche Boutique","Concept store of local Vietnamese brands","","","4.9","1,341","10 AM-9:30 PM","Two floors","15","7","",""],
+["k","Mauve","Local Oriental-style women's fashion","","","4.9","51","10 AM-10 PM","Few reviews","15","7","",""],
+["k","Lơ Boutique","Feminine dresses, custom ao dai in a few days","","","4.6","56","10 AM-8 PM","Pasteur Street","10","6","",""],
+["k","Binh Tay Market","Cho Lon covered market; clothes, bags, shoes","","","4.4","6,537","7 AM-6 PM","Local feel, far from the centre","109","24","",""],
+["k","Tan Dinh Market","Fabrics, Vietnamese silk, clothing, bags","","","4.3","10,665","6 AM-6 PM","Relaxed vendors","31","11","",""],
+["k","Xom Chieu Market","Cheap clothing, crowded local market","","","4.3","707","4-11 PM","Hunt for hidden gems","28","10","",""],
+["k","Tan Binh Market","Wholesale textiles and apparel","","","4.2","8,622","7 AM-5:30 PM","Quieter on weekends","91","20","",""],
+["k","Saigon Square","Brand-name and affordable clothing in a complex; little hard bargaining","","","4.1","9,502","9 AM-9 PM","Easier than outdoor markets","13","6","",""],
+["k","Russian Market","Two floors of t-shirts, pants and jackets, mostly marked prices","","","4.1","5,048","9 AM-7 PM","Cheaper than most, little bargaining needed","6","5","",""],
+["k","An Dong Market","Fabrics, cheaper clothing, shoes, handicrafts; less English","","","4.1","10,620","6 AM-6 PM","Better prices than Ben Thanh, bargain","68","16","",""],
+["k","Ben Thanh Market","Clothing, souvenirs, handicrafts; the most touristy market","","","4.0","89,491","Daytime","Haggle hard, vendors are pushy","16","7","",""],
+["u","Jade Emperor Pagoda","Taoist and Buddhist temple with carved wood and deity statues","","","4.7","2,224","7 AM-6 PM","Busiest Sunday mornings","26","10","",""],
+["u","Chùa Chantarangsay","Khmer-style pagoda","","","4.7","804","7 AM-9 PM","Quiet most of the week","39","13","",""],
+["u","Chùa Vạn Phật","Ornate hall with thousands of small statues","","","4.7","3,035","7 AM-7 PM","Busy weekdays","68","16","",""],
+["u","Ông Lăng Pagoda (Quan Âm)","Courtyard garden temple in Cho Lon","","","4.7","2,454","6:15 AM-5 PM","Weekend mornings busy","","","",""],
+["u","Vietnamese National Pagoda","Yellow and red towering temple","","","4.7","1,961","7:30-11 AM, 3-7:30 PM","Quietest in the morning","55","18","",""],
+["u","Phổ Quang Pagoda","Gilded shrine statue and palm courtyard","","","4.7","3,985","6 AM-9 PM","Quietest Sunday morning","78","18","",""],
+["u","Vĩnh Nghiêm Buddhist Temple","Large temple with a 25m tower","","","4.6","5,798","Open 24 hours","Busy at weekends","44","15","",""],
+["u","Giác Lâm Buddhist Temple","1744 temple with a seven-tier stupa","","","4.6","2,902","6:30 AM-12 PM, 1:30-8 PM","Wheelchair accessible entrance","98","22","",""],
+["u","Thiên Hậu Pagoda","18th-century Chinese temple, incense coils","","","4.6","3,616","6 AM-5:30 PM","In Cho Lon","89","20","",""],
+["u","Independence Palace","Preserved government rooms and war rooms","","","4.5","49,886","7 AM-6 PM","Admission fee; least busy midweek","16","7","",""],
+["u","HCMC History Museum","Artifacts from prehistoric to modern times; weekend water puppet shows at 10:30 AM and 2:30 PM","","","4.5","4,304","Tue-Sun 8-11:30 AM, 1-5 PM","30,000 VND, shows extra","","","",""],
+["u","Traditional Medicine Museum (Fito)","Heritage building and replica pharmacy","","","4.5","2,153","8:30 AM-5 PM","Admission fee","57","18","",""],
+["u","Ho Chi Minh City Fine Arts Museum","Colonial and Asian style building, art collections","","","4.4","1,857","Mon-Thu 8 AM-5 PM; Fri-Sun 8 AM-8 PM","Admission fee","18","8","",""],
+["u","Museum of Ho Chi Minh City","Local history in a French colonial building; water puppets on weekends","","","4.2","3,385","8 AM-5 PM","Admission fee","10","6","",""],
+["u","War Remnants Museum","Photographs and weapons from the Vietnam and Indochina wars","","","","","7:30 AM-5:30 PM","Admission fee; crowded all week, go early","21","9","",""],
+["u","Golden Dragon Water Puppet Theater","Traditional water puppetry with live music","","","","","6:30-7:30 PM","Buy tickets in advance","21","9","",""],
+["u","Notre Dame Cathedral of Saigon","1880s cathedral; Google lists it as temporarily closed, so check before going","","","","","Check locally","Look from outside","8","5","",""],
+["u","Cu Chi Tunnels","Underground tunnel complex, half-day trip out of town","","","","","7 AM-5 PM","Go on a weekday. Day trip, far","","","",""],
+["u","Nguyen Hue Walking Street","Boulevard with the Ho Chi Minh statue and City Hall, best after dark","","","","","Open 24 hours","Free","10","6","",""],
+["u","Saigon Central Post Office","1891 post office with a vaulted main hall, still a working post office","","","4.4","6,266","Mon-Sat 8 AM-6 PM; Sun 8 AM-5 PM","Busiest on weekend mornings and afternoons","8","5","",""],
+["u","Saigon Skydeck (Bitexco Tower)","49th-floor observation deck with 360-degree city and river views","","","4.4","12,770","9:30 AM-9:30 PM","Go near sunset, quieter on weekdays","13","6","",""],
+["u","Tao Dan Park","Leafy central park with shaded walks, a temple and sculptures","","","4.5","15,747","5 AM-10 PM","Free, best in the early morning","23","9","",""],
+["u","September 23rd Park","Central green space with walkways and a duck pond","","","4.4","10,613","Open 24 hours","Free, easy break from the city","28","10","",""],
+["u","Riverside Park","Saigon River bank park with running and walking tracks and waterbus stop","","","4.4","8,898","Mon-Sat 9 AM-7 PM; Sun 9 AM-5 PM","Good for a river walk","8","5","",""],
+["u","Saigon Zoo and Botanical Gardens","Old shaded gardens with a zoo, good for a couple of hours' walk","Entry 60,000","","4.3","37,520","7 AM-6:30 PM","Busiest Sunday daytime, quiet on weekdays","15","7","",""],
+["u","Saigon Adventure (Mekong Delta and street food tours)","Local tour operator for Mekong Delta day trips and motorbike food tours","","","5.0","9,942","Open 24 hours","Book ahead, hotel transfers included on Mekong trips. Tour, hotel pickup","","","",""],
+["u","The Sun Tourist (Mekong Delta and Cu Chi tours)","Guided Mekong Delta and Cu Chi Tunnels trips","","","4.9","808","7:30 AM-11:30 PM","Compare prices before booking. Tour, hotel pickup","","","",""]
+],
+cr:[
+["n","Panorama (Mövenpick Resort)","All-day dining with pool and sea view, strong seafood","Not listed","$$$*","4.8","432","Breakfast listed 6-10:30 AM","Only breakfast hours are listed, check for dinner","4","4","https://movenpickresortcamranh.com/dining-new/panorama-restaurant/",""],
+["n","Blu Lobster (Radisson Blu resort)","Beachfront seafood grill with a rotating local menu","Resort pricing","$$$","4.5","358","See resort","At your hotel, no commute","0","0","",""],
+["n","Bayside Bistro (JW Marriott)","Handmade pasta, pizza and seafood by the sea","Not listed","$$$*","4.5","71","11 AM-10 PM","About 13 minutes by car","","14","https://www.marriott.com/en-gb/hotels/cxrjw-jw-marriott-cam-ranh-bay-resort-and-spa/overview/",""],
+["n","Atlantis Seafood Restaurant at Alma Resort","Barefoot beachside dining; lobster with cheese butter, grilled oysters","Resort pricing","$$$","4.4","489","Tue, Fri-Sat 5:30-9:30 PM listed","Call first, listed hours are limited","52","17","https://www.alma-resort.com/restaurants/atlantis",""],
+["c","Nhà Hàng Hải Sản Vịnh San Hô Bãi Dài","Seafood by the sea with sunset views","1,000,000+","$$$","4.9","584","6 AM-11 PM","Free shuttle, reserve for Saturday","","20","https://vinhsanho.com/",""],
+["c","Lang Chai Cam Lam Seafood","Fresh seafood, 4.8 stars on Google","Not listed","$$*","4.8","2,087","10 AM-11 PM","Free pick-up and drop-off from local resorts","20","8","https://www.haisanlangchaicamlam.com/",""],
+["c","Binh Hung Seafood (Vinh Cam Ranh)","Bay-side seafood; the seafood soup is the highlight","400,000-1,000,000","$$$","4.8","923","9 AM-11 PM","Reviewers say skip the sweet and sour pork","21","9","https://www.facebook.com/profile.php?id=61557686494599",""],
+["c","Nhà Hàng Hải Sản Vịnh Cam Ranh K9","Live seafood tanks, near the night market","Not listed","$$*","4.8","961","10 AM-11 PM","Kids play area, reservations accepted","27","10","",""],
+["c","Thuy Nguyen Seafood Restaurant","Fresh and affordable seafood, local favourite","200,000-500,000","$$","4.8","411","About 9 AM-11:30 PM","Not on the beach","24","9","https://www.facebook.com/haisanthuynguyen.camlam/",""],
+["c","Hải Sản Mộng Ước","Crab, grilled oysters and prawns, very close to your resort","Not listed","$$*","4.8","6,723","9:30 AM-10 PM","Free shuttle for nearby resorts, 5% card fee","23","9","",""],
+["c","Tram Eo Bien Bai Dai Seafood","Beach-view seafood restaurant","Not listed","$$*","4.6","77","Not listed","Only 77 Google reviews, less proven","","","",""],
+["c","Hai San Oc Bien Bai Dai","Fresh seafood and a good beer list","200,000-600,000","$$","4.6","364","9 AM-11 PM","Reservations accepted","","23","",""],
+["c","Bãi Dài Quán","Seafood with a sea view","200,000-300,000","$$","4.6","119","6 AM-10 PM","Reservations accepted","","","",""],
+["c","May Restaurant Coffee and Food","Vietnamese specialties near the airport","100,000-700,000","$$","4.6","756","8 AM-10 PM","Busiest Fri and Sat","44","15","",""],
+["c","Điểm dừng Trại Cá","Cafe and restaurant on a fish farm, about 30 minutes away","Under 100,000","$","4.6","367","5 AM-10 PM","Kids menu","","49","",""],
+["c","Alma Garden at Alma Resort","Buffet with vegan and organic options","Not listed","$$*","4.6","229","6:30-10:30 AM, 5:30-9 PM","Reservations accepted","51","17","https://www.alma-resort.com/restaurants/alma-garden",""],
+["c","Hải Sản Tươi Sống Hải Yến","Daily-imported seafood, English menu","Not listed","$$*","4.5","438","10 AM-11 PM","In Bac Cam Ranh, further north","","","",""],
+["c","Hoa Eo Gio Seafood","Seafood with a sea view; prawns, crab hotpot","Not listed","$$*","4.4","2,481","6 AM-11 PM","Busiest Thu-Sun evenings, book ahead","","20","",""],
+["c","Hải sản Phố Biển","Ocean-view seafood, pay for ingredients only","200,000-600,000","$$","4.4","247","8 AM-11 PM","Dinner reservations recommended","","18","https://web.facebook.com/haisanphobienbd",""],
+["u","Cam Ranh Bay","Deep-water bay and former naval base, cafes nearby","","","4.7","183","Not listed","Free","","40","",""],
+["u","Tu Van Pagoda","Buddhist temple built from sea shells and coral, with a shell tower and a tunnel of hell scenes","","","4.4","1,639","Not listed","Close to the Cam Ranh city side, easy short trip","","38","",""],
+["u","Binh Hung Island","Small island with a fishing village, beaches and a lighthouse with panoramic views","","","4.4","1,169","Not listed","Boat from the Binh Hung pier, small beaches can get crowded. Boat trip","","","",""],
+["u","Nhà bè Thời Bình Hưng island tour","All-inclusive Binh Hung island tour with seafood from the raft, local guides","","","4.8","198","5 AM-10 PM","Ask for the day price and boat times first. Boat trip","","","",""],
+["u","Long Hung Temple (Binh Hung)","Temple against the mountainside facing the sea, on a fishermen's island","","","4.3","96","Not listed","Few reviews, limited facilities. Boat trip","","","",""],
+["u","Bãi Đá Trứng (Egg Stone Beach)","Rocky shore with striking rock formations, good for photos","","","4.4","625","Not listed","No toilets nearby. Boat trip","","","",""],
+["u","Long Beach (Bai Dai public beach)","Quiet gently sloping beach near your resort, showers and a restaurant","","","4.6","253","Open 24 hours","Quiet on weekdays, busier on weekend afternoons","","18","",""],
+["u","Old House Beach","Public beach known for coral viewing, usually not busy","","","4.2","608","Not listed","Quietest Sunday evening to Tuesday night","","52","",""],
+["u","Fairy Stream Sheep Farm","Grassland with free-roaming sheep, a wooden bridge, sunset tower and photo spots","Entry 50,000","","4.2","2,001","7:30 AM-5:30 PM","Cash only, quieter on weekdays","","63","",""],
+["u","Hon Ba Nature Reserve","Hiking trails to cascades and natural pools, picnic tables","","","4.4","1,410","Not listed","Inland and a long trip, plan a full day","","58","",""],
+["u","Cam Loi Market","Busy local market for everyday Cam Ranh life","","","4.0","197","5 AM-7 PM","Go in the morning, no wheelchair parking","","38","",""],
+["u","Cam Ranh Martyrs Memorial","War memorial honouring local heroes, open grounds","","","4.3","245","Not listed","Short quiet stop","","36","",""]
+],
+nt:[
+["s","Bánh mì Út Thương","Cheap homemade banh mi near the night market","Under 100,000","$","4.9","1,017","7:30 AM-9:15 PM","Credit cards accepted","","60","https://banhmiutthuong.vn/","https://www.instagram.com/banhmiutthuong/"],
+["s","Bánh Mì Củi","Fermented-dough banh mi from a family recipe","Under 100,000","$","4.8","2,046","6 AM-10 PM","Free Wi-Fi, plenty of seats","","60","https://www.cuibanhmi.com/english",""],
+["s","My Banh Mi Nha Trang","Grilled pork banh mi, house sauces","100,000-200,000","$","4.8","791","9:30 AM-8:30 PM","Reservations accepted","","60","http://mybanhmivn.com/","https://www.instagram.com/mybanhmivn/"],
+["s","Banh Mi #1","Crispy pork banh mi, egg coffee","Under 100,000","$","4.8","1,053","Mon-Wed, Fri, Sun 6:30 AM-9 PM; Thu, Sat open 24 hours","Cash, no reservations","","60","",""],
+["s","Bun Ca Cha Ca Le Chi","Fish noodle soup and homemade fish cake, 20+ years","Under 100,000","$","4.7","117","6 AM-1 PM, 4-8 PM","Near a local market","","60","",""],
+["s","My Bakery Banh Mi","Beef and prawn banh mi","Under 100,000","$","4.7","982","6 AM-11:30 PM","Open very late","","60","",""],
+["s","Ăn Bánh Mì","Banh mi with cheese and beef","Under 100,000","$","4.7","539","7:30 AM-9 PM","Cash only","","60","",""],
+["s","Hai Phuong banh can and banh xeo","Alley eatery by the night market; banh can with prawns, banh xeo","100,000-200,000","$","4.6","1,058","11 AM-11 PM","Plastic stools, groups over 10 should book","","60","",""],
+["s","Sanh Ky","Chinese noodles and banh bao","Under 100,000","$","4.6","144","6-9:30 AM, 3-9 PM","Quieter on weekdays. Rating unverified","","60","",""],
+["s","Banh Canh Ca Dam","Fish-cake noodle soup, late night","Under 100,000","$","4.5","50","4:15 PM-12 AM","No reservations","","60","",""],
+["s","Bánh Mì Phan","Banh mi since the 1960s","Under 100,000","$","4.5","4,337","7 AM-9:30 PM","Parking is hard. Rating unverified","","60","https://www.facebook.com/banhmiphannhatrang",""],
+["s","Banh Canh Co Ha","Fish-cake noodle soup, around 25 years old","Under 100,000","$","4.2","1,003","7 AM-8 PM","Cash only","","60","",""],
+["s","Street Food Nha Trang","Skewers and local bites with beer","100,000-300,000","$$","4.1","130","9 AM-10 PM","Seated, table service. Rating unverified","","60","",""],
+["n","Norden Steakhouse","Scandinavian-style steakhouse; Wagyu and wet-aged Black Angus over open fire","1,000,000+","$$$","4.9","305","10 AM-11 PM","Book online or call for same-day tables","","60","https://www.nordensteakhouse.com/","https://www.instagram.com/norden_steakhouse/"],
+["n","Ambassador Club, Ana Marina","International buffet with seafood sashimi platter, live music","1,000,000+","$$$","4.9","2,570","Dinner 5:30 PM-12 AM","Reservations recommended for dinner","","60","https://ambassadorclubvn.com/",""],
+["n","Kintan Dining & Bar","Japanese yakiniku, Wagyu kalbi","1,000,000+","$$$","4.9","686","Mon-Wed, Fri-Sun 3-11:30 PM; Thu 3-11 PM","Reserve for dinner","","60","",""],
+["n","Mắm Restaurant","Upscale modern Vietnamese; Phu Quoc squid, crispy pork belly, tamarind chilli margarita","300,000-900,000","$$","4.8","3,291","11 AM-10 PM","Book dinner","","60","https://mamrestaurant.vn/",""],
+["n","Ngon Gallery Nha Trang","Seafood and international buffet with sea views","Not listed","$$$*","4.8","4,568","6:30 AM-10 PM","Reserve for dinner","","60","https://ngongalleryvn.com/","https://www.instagram.com/ngon.gallery/"],
+["n","Lume Sky Dining & Bar","Rooftop restaurant with sea views, modern gourmet","1,000,000+","$$$","4.6","123","Mon-Fri 5-10 PM, Sat-Sun 5-11 PM","Reservations accepted","","60","http://lumenhatrang.com/",""],
+["n","Hispania (Gran Melia)","Spanish by a Michelin-starred chef, plus local seafood","1,000,000+","$$$","4.6","82","6-10 PM","Reservations recommended, north of the city","","60","https://www.melia.com/en/hotels/vietnam/nha-trang/gran-melia-nha-trang/restaurants/hispania",""],
+["n","Hoang Gia Restaurant","Upscale dining, oak wine cellars, rooftop","1,000,000+","$$$","4.4","56","9 AM-10 PM","Few reviews","","60","https://hoanggiarestaurant.vn/",""],
+["c","Luong Son Cang","Live seafood tanks, riverside; grilled oysters with scallion oil, cobia hotpot","Not listed","$$*","4.9","7,442","10 AM-11 PM","Reservations accepted","","60","https://luongsoncang.com/","https://www.instagram.com/luongsoncang.restaurant/"],
+["c","Nemo Nha Trang Delicacies","Vietnamese and international; foil-wrapped fish, red snapper","100,000-200,000","$","4.9","4,299","10 AM-10 PM","Reservations accepted","","60","https://www.facebook.com/share/15upsSHutE/",""],
+["c","Mai Huong Restaurant","Seafood; garlic butter lobster, grilled fish","Not listed","$$*","4.9","2,448","11 AM-11 PM","Reservations accepted","","60","https://facebook.com/MaiHuongNhaTrang",""],
+["c","An Thoi","Crispy crepes, grilled clams, garlic shrimp","100,000-600,000","$$","4.9","4,702","10:30 AM-9:30 PM","No reservations, expect a wait","","60","https://an-thoi.vn/","https://www.instagram.com/anthoi.vietnam/"],
+["c","Lantern Garden","Seafood, grilled dishes and hotpot with live music","200,000-800,000","$$","4.9","877","6 PM-12 AM","Cash only, reservations accepted","","60","https://lanterngarden.vn/pages/menu","https://www.instagram.com/lanterngarden_18/"],
+["c","Huyền Hương Cơm Bắc, Cơm Niêu","Clay-pot rice and northern home cooking","100,000-200,000","$","4.9","5,787","9 AM-9 PM","Four floors, reservations accepted","","60","https://www.facebook.com/huyenhuongcombaccomnieu",""],
+["c","Alpaca Homestyle Cafe","Western breakfast and brunch, good coffee","100,000-300,000","$$","4.8","7,264","8 AM-9:30 PM","Good first-morning stop","","60","https://www.facebook.com/alpacanhatrang",""],
+["c","Nhà Hàng Hải Sản Hà Linh","Live tanks, mud crab, prawns, oysters","Not listed","$$*","4.8","1,578","9:30 AM-11 PM","Rooftop seating","","60","",""],
+["c","Ngoc Trai Seafood Restaurant","Tiger prawns, grilled fish, since 2004","Not listed","$$*","4.8","5,385","10 AM-11 PM","Reserve Wed-Sat evenings","","60","",""],
+["c","Hoang Sa Restaurant","Pick live seafood from tanks, beach view","Not listed","$$*","4.8","4,721","9 AM-11:30 PM","Rooftop","","60","https://nhahanghoangsa.com/","https://www.instagram.com/hoangsarestaurant/"],
+["c","Nhà Hàng Hải Sản Đông Hải","Grilled prawns with cheese, fish","Not listed","$$*","4.8","2,258","11 AM-11 PM","Busy Thu-Sun","","60","",""],
+["c","Xom Moi Garden","Restaurant complex with six brands, rooftop seating","200,000-800,000","$$","4.7","16,375","7 AM-10:30 PM","Some reviewers say local places are cheaper","","60","http://www.xommoigarden.com/",""],
+["c","CUI seafood restaurant","Wood-fired seafood and steak, rooftop","Not listed","$$*","4.7","2,689","10 AM-11 PM","Live music, reservations accepted","","60","https://cuiseafood.com/","https://www.instagram.com/cuiseafood135/"],
+["c","Mộc quán Seafood","Cheese-baked seafood, rooftop","Not listed","$$*","4.7","6,054","10:30 AM-10:30 PM","Expect a wait on weekends","","60","",""],
+["c","Nhà hàng Vịnh Xanh","Lobster, scallops with cheese","Not listed","$$*","4.6","6,927","11 AM-11 PM","Near the beach, valet","","60","",""],
+["c","Lang Ngon","Garden setting, grilled pork vermicelli, many vegan dishes","100,000-600,000","$$","4.5","3,723","10:30 AM-10 PM","Reservations accepted, live music","","60","https://langngon.com/","https://www.instagram.com/langngon.nhatrang/"],
+["k","Kingkong Mega Shopping Central","Swimwear, clothing, bags, pearl jewellery, coffee, next to the night market","","","5.0","2,317","8:30 AM-11:30 PM","Fixed prices, cards accepted","","60","",""],
+["k","DaisyBloom Korean Clothing","Trendy women's clothing 200k-600k VND","","","5.0","2,630","9 AM-9:30 PM","Busy evenings","","60","",""],
+["k","Easy.Cus 2hand and Street Wear","Secondhand and custom streetwear","","","5.0","261","10 AM-9 PM","Alterations offered","","60","",""],
+["k","78s Clothing Vintage","Retro hip-hop style vintage","","","4.9","260","2:30-9:30 PM","Cash only, appointment","","60","",""],
+["k","Nha Trang Center","Mall with clothing shops and supermarket","","","4.2","12,170","9 AM-10 PM","Cards accepted","","60","",""],
+["k","Xom Moi Market","Covered market; clothing fabrics, shoes, produce","","","4.0","5,496","6 AM-5 PM","Busiest in the morning","","60","",""],
+["k","Dam Market","Three-storey main market; clothes, t-shirts, souvenirs","","","3.9","19,373","5 AM-6:30 PM","Negotiate 10-30% off","","60","",""],
+["k","Night Market Nha Trang","Clothing, swimwear, bags, souvenirs on Tran Phu","","","3.8","6,944","5-11 PM","Cash only, busiest Fri and Sat","","60","",""],
+["k","Narcissus clothing store","Trendy women's clothing and accessories","","","","","9 AM-9:30 PM","Quieter on weekdays","","60","",""],
+["u","Hon Tam Mud Bath","Island mud bath with infinity pool","","","5.0","2,082","8 AM-4:30 PM","Book ahead, boat required. Boat trip","","","",""],
+["u","Yolo Ocean Camp island tour","Six-hour snorkel and island hopping tour","","","5.0","1,211","Open 24 hours","Cash only, weather permitting. Boat trip","","","",""],
+["u","Vuongland snorkelling tour","Speedboat to Mun Island and fishing villages","","","4.9","327","7:30 AM-9:30 PM","Cards accepted. Boat trip","","","",""],
+["u","The Old Nha Trang Traditional Craft Village","Traditional crafts and rural life, evening show","","","4.6","407","9 AM-9 PM","Inland, about an hour from Bai Dai","","60","",""],
+["u","Lộc Thọ Pagoda","Quiet Buddhist temple","","","4.6","217","Not listed","Free","","60","",""],
+["u","Chùa Từ Tôn","Buddhist temple with coastal views","","","4.6","460","5 AM-9 PM","Quiet on weekdays","","60","",""],
+["u","Po Nagar Temple","Hilltop Cham towers","","","4.5","33,216","6 AM-6 PM","About 30,000 VND, cash only; go in the morning","","70","",""],
+["u","Tram Huong Tower","Lotus-shaped landmark on the beachfront promenade","","","4.5","13,482","Open 24 hours","Busiest Fri and Sat evenings","","60","",""],
+["u","Yersin Museum","Small museum on the bacteriologist Alexandre Yersin","","","4.5","512","Mon-Fri 7:30-11:30 AM, 2-5 PM; Sat 7:30-11:30 AM","Entry fee at the door","","65","",""],
+["u","Soi Beach on Soi Island","Island beach with water sports and diving","","","4.4","716","7:30 AM-4:30 PM","Tickets in advance, rough December sea may cancel boats. Boat trip","","","",""],
+["u","I-Resort Hot Mineral Springs","Mud and mineral baths, packages with lunch","","","4.4","13,645","8 AM-5:30 PM","Inland, about an hour from Bai Dai","","60","",""],
+["u","Thap Ba Mud Bath","Mud baths, hot tubs, pools","","","4.4","5,517","7:30 AM-5 PM","Wheelchair accessible","","60","",""],
+["u","Galina Hotel and Spa","Spa packages with mud bath, jacuzzi, sauna","","","4.4","2,253","Open 24 hours","Bay views","","60","",""],
+["u","Long Son Pagoda","Large white Buddha on the hill with city views","","","4.3","15,939","Open 24 hours","Free","","65","",""],
+["u","Robinson Beach (Hon Tre island)","Island beach with a floating bar","","","4.3","782","Open 24 hours","Book tickets in advance, cash only. Boat trip","","","",""],
+["u","Museum of Oceanography","Whale skeleton and aquariums","","","4.2","3,000","6 AM-6 PM","Admission fee, mixed views on the animal enclosures","","60","",""],
+["u","Bai Tranh Beach","Rocky beach, paragliding and snorkelling","","","4.1","2,869","7 AM-5 PM","Weekend mornings busy. Boat trip","","","",""],
+["u","Khanh Hoa Museum","Cham artifacts and ethnic minority exhibits","","","3.9","683","8-11 AM, 2-5 PM","Compact, quick stop","","65","",""],
+["u","Long Thanh Art Gallery","Black-and-white prints by a well-known local photographer","","","","","Mon-Sat 10:30 AM-4 PM","Free, closed Sunday","","60","",""],
+["u","Life Puppets show","Water puppetry mixed with acrobatics, dance and live orchestra","","","","","Wed, Fri-Sun 6-7 PM","Wed, Fri-Sun only: 25, 26 or 27 Dec fit your stay","","60","",""],
+["u","Hon Chong","Granite rocks spilling into the sea","","","4.3","8,251","6 AM-6 PM","Busiest weekend mornings","","70","",""],
+["u","VinWonders Nha Trang","Theme park, water park and aquarium on Hon Tre island","","","","","9 AM-8 PM","Weather backup; book tickets ahead","","60","",""],
+["u","Vinpearl Harbour cable car","Cross-sea cable car to the island","","","4.3","3,166","8 AM-9:45 PM","Tickets at the door","","50","",""],
+["u","Alexandre Yersin Park","Quiet memorial park on the beachfront with a Yersin statue","","","4.5","442","Open 24 hours","Free, not busy on weekdays","","65","",""],
+["u","Bãi Tắm Hòn Chồng","Beach beside Hon Chong Cape with a stone garden landscape","","","4.4","830","Not listed","Lockers about 30,000 VND, watch your belongings","","70","",""],
+["u","Vinpearl Harbour Nha Trang","Cable car terminal and harbour to Hon Tre island, day and night views","","","4.7","1,807","Open 24 hours","Tickets often include food vouchers, busy Saturday","","55","",""],
+["u","Con Sẻ Tre Tourist Village","Bamboo-built village on Hon Tre island with beach and resorts","","","4.1","934","7 AM-5:30 PM","Buy tickets in advance","","55","",""],
+["u","Suoi Do Pagoda","Buddhist temple in the hills outside Nha Trang","","","4.6","1,161","Open 24 hours","Busiest Friday morning to Sunday afternoon","","65","",""],
+["u","Trúc Lâm Phụng Thuỷ Sơn","Serene Buddhist temple west of Nha Trang","","","4.6","398","8 AM-5 PM","Quiet on weekdays, busy at weekends","","60","",""]
+],
+ha:[
+["s","Cao Lầu Thương","Chewy cao lau noodles","Under 100,000","$","5.0","689","10:30 AM-9:30 PM","Cash only","","","",""],
+["s","Bánh Canh Ruộng and Cao lầu","Cao lau and banh canh run by a couple","Under 100,000","$","5.0","355","Mon-Sat 7:30 AM-7:30 PM; Sun 7 AM-7:30 PM","Vegan cao lau available","12","6","",""],
+["s","Lily Cafe - Cao Lau Ong Lau","Hand-made cao lau, dumplings","Under 100,000","$","5.0","2,185","7 AM-8 PM","Vegetarian options","32","11","",""],
+["s","Cao Lầu chú 2 Toản","Alley cao lau stall","Under 100,000","$","4.9","113","6-11 PM","Evening only","28","11","",""],
+["s","Bánh Mì Cô Ba","Heritage-recipe banh mi in an alley","Under 100,000","$","4.9","1,756","8:30 AM-9 PM","Quiet small space","35","12","https://sites.google.com/view/banhmicobahoian/trang-ch%E1%BB%A7",""],
+["s","All Day Bánh Mì","Banh mi by the river, near the Japanese Bridge","100,000-200,000","$","4.8","6,926","9 AM-9 PM","Cash only, rooftop seats","35","12","",""],
+["s","Quán Cao lầu Bá Lễ","Cao lau, white rose dumplings, wonton soup","Under 100,000","$","4.7","2,927","Mon-Fri 11 AM-9:30 PM; Sat-Sun 8:30 AM-9:30 PM","Vegetarian options","29","11","",""],
+["s","Thanh Cao Lầu Quán","Cao lau noodles, two decades old","Under 100,000","$","4.6","2,724","Mon-Wed, Fri-Sun 7 AM-7 PM; Thu 7 AM-4:30 PM","Cash only","31","11","",""],
+["s","Madam Khanh - The Banh Mi Queen","Mixed banh mi and egg coffee","Under 100,000","$","4.6","12,366","6:30 AM-10 PM","Cash only","32","11","https://madamkhanh.vn/",""],
+["s","Cao lầu Không Gian Xanh","Cao lau and white rose dumplings","Under 100,000","$","4.4","1,900","8 AM-8:30 PM","Cash only","32","12","",""],
+["s","Banh Mi Phuong","Michelin-recommended banh mi shop, also chicken rice","Under 100,000","$","4.3","17,092","6:30 AM-9 PM","No reservations, expect a queue, quieter in the morning","24","9","https://tiembanhmiphuong.blogspot.com/",""],
+["n","Red Bean Hoi An Restaurant","Upscale, quiet; beef trio, crispy noodles, cooking classes","100,000-600,000","$$","5.0","1,809","6:30 AM-10 PM","Reservations accepted","51","17","http://hoian.redbeanrestaurants.com/","https://www.instagram.com/redbeanhoian/"],
+["n","HOME Hoi An","Old Town townhouse; crispy pork, lemongrass chicken, pineapple flambe","200,000-700,000","$$","4.8","3,316","11:30 AM-10 PM","Book dinner, busiest Tue-Sat evenings","35","12","https://homevietnameserestaurants.com/",""],
+["c","The Boat Riverside Restaurant & Bar","Riverfront; passion fruit chicken, white rose dumplings","100,000-200,000","$","5.0","1,001","11 AM-9 PM","Also runs cooking workshops","1","3","",""],
+["c","Firefly Restaurant & Bar","Family-run; Hoi An chicken rice, rice pancake, chicken curry","100,000-200,000","$","4.9","2,984","9:30 AM-9:30 PM","Outside the Old Town core","2","4","https://www.facebook.com/fireflyrestaurantbar/",""],
+["c","Nhà Hàng QQ","Stuffed squid, spring rolls, mango smoothies","100,000-200,000","$","4.9","7,296","11 AM-10 PM","Book Sun, Mon, Fri, Sat evenings","33","12","",""],
+["c","Chăm Chăm Hội An","Vietnamese signature dishes with river views","100,000-300,000","$$","4.9","1,784","10:30 AM-10:30 PM","Rooftop, reservations accepted","34","12","https://www.facebook.com/profile.php?id=100054487657843",""],
+["c","Hoi An Heart Restaurant","Vegetarian-friendly villa restaurant","100,000-300,000","$$","4.9","3,139","10 AM-9:30 PM","Happy hour 1-6:30 PM","27","10","https://hoianheartrestaurant.com/",""],
+["c","Nhan's Kitchen","Passion fruit chicken, snapper in banana leaf","100,000-200,000","$","4.9","6,075","10 AM-9:20 PM","Fast, friendly service","5","4","http://facebook.com/pages/category/Vietnamese-Restaurant/Nhans-Kitchen-Hoi-An-1148784298600736",""],
+["c","Grandma Kitchen","Home-style; shredded chicken salad, grilled beef in bamboo","100,000-500,000","$$","4.8","1,407","11 AM-10 PM","Rooftop live music, busiest Wed and Thu evenings","35","12","https://hoiangrandmakitchen.com/",""],
+["c","Thêa Gỗ Vietnamese Restaurant","Southern dishes, beef cao lau, banh xeo","100,000-200,000","$","4.8","1,384","11 AM-9:30 PM","Opposite Central Park","23","9","https://hoian.thiagorestaurant.com/",""],
+["c","A Little Kitchen - Bếp Nhỏ","Family-run Old Town, fried rice pancakes","100,000-200,000","$","4.8","1,796","11 AM-9 PM","Reservations accepted","30","11","",""],
+["c","Pho Xua","Pho, bun cha, banh xeo in the Old Town","100,000-200,000","$","4.4","4,153","8:30 AM-8:45 PM","Pedestrian-only street late afternoon","27","10","https://phoxuarestaurant.net/",""],
+["c","Morning Glory Original","Hoi An chicken rice, whole red snapper","200,000-400,000","$$","4.3","8,278","11 AM-10 PM","Reserve ahead","31","11","https://beta.tastevietnam.asia/venue/morning-glory-original",""],
+["k","Thanh Tu Tailor","Made-to-measure suits, linen, dresses","","","5.0","1,479","9 AM-9 PM","Open 24-25 Dec and 1 Jan","33","12","https://thanhtutailor.com/",""],
+["k","Win Tailor","Boutique tailor in the Old Town","","","5.0","407","9 AM-9 PM","Friday opening listed oddly, check","27","10","http://www.hoiantailor.com/",""],
+["k","Ny Central Tailor","Bespoke suits and traditional clothing","","","5.0","4,046","9 AM-9 PM","Quiet Sun and Mon mornings","32","12","https://nycentraltailor.com/","https://www.instagram.com/nycentraltailor/"],
+["k","Blue Chic Tailor","Bespoke tailoring, online booking","","","5.0","5,453","8 AM-9 PM","Appointments required","26","10","https://bluechictailor.com/","https://www.instagram.com/bluechic_tailorhoian/"],
+["k","Golden Silk Tailor","Silk, cotton, linen custom clothing","","","5.0","762","8:30 AM-8:30 PM","Book an appointment","33","12","",""],
+["k","Lusi Tailor Shop","Fast turnaround, jackets in 24 hours","","","5.0","3,124","8:30 AM-9:30 PM","Appointment required","25","10","http://lusitailor.com/",""],
+["k","A Dong Silk","Custom tailoring since 1998, 2-day turnaround","","","4.9","1,387","8 AM-9 PM","Online appointments","33","12","http://www.adongsilk.com/","https://www.instagram.com/adongsilk/"],
+["k","Bao Diep Tailor","15+ years, talented tailors","","","4.9","3,583","8 AM-9 PM","Many options nearby","31","11","http://baodieptailor.com/","https://www.instagram.com/baodieptailorhoian"],
+["k","41 Tailor Hoi An Cloth Market","Custom men's and women's tailoring in the Old Town; can turn a garment around in half a day","","","4.9","2,643","9 AM-7 PM","Book on arrival (29 Dec) so fittings finish before 3 Jan","22","9","",""],
+["k","Hoi An Night Market","Traditional clothing, souvenirs and street food","","","4.4","50,418","9 AM-10 PM","Negotiate","33","12","",""],
+["k","Cho Dem Hoi An (night market)","Clothing and ornaments in the Old Town","","","4.4","129","3-9 PM","Many stalls sell the same items, shop around","24","9","",""],
+["u","Precious Heritage Museum","Photography of Vietnam's 54 ethnic groups, free","","","4.9","5,521","8 AM-8 PM","Free entry","19","8","",""],
+["u","Hoi An Memories Land","Live outdoor show on the river","","","4.7","10,886","Mon, Wed-Sun 4-10 PM","Closed Tuesdays","12","6","",""],
+["u","Fujian Assembly Hall","17th-century Chinese assembly hall dedicated to a sea goddess","","","4.4","2,295","7 AM-6 PM","Busy in the afternoon","26","10","",""],
+["u","Cantonese Assembly Hall","Taoist temple, wood carvings and ceramics","","","4.4","208","Not listed","Heritage ticket, go in the morning","33","12","",""],
+["u","Silk Village Hoi An","Silk-weaving workshops, mulberry and silkworms","","","4.4","3,329","8 AM-4 PM","45-minute tours or half-day","49","16","",""],
+["u","Thanh Ha Pottery Village","Try the pottery wheel, bike rentals","","","4.3","10,537","8 AM-6:30 PM","Mornings quietest","79","24","",""],
+["u","Old House of Tan Ky","18th-century merchant's house","","","4.2","1,582","8:30 AM-5:45 PM","Quiet on weekday mornings","31","11","",""],
+["u","Japanese Bridge","18th-century covered bridge, the Old Town icon","","","","","9 AM-10 PM","Entry ticket at the door","34","12","",""],
+["u","Quan Thang Ancient House","Ironwood heritage house","","","4.3","419","9 AM-7 PM","Ticket best bought in advance","28","11","",""],
+["u","Museum of Trade Ceramics","15th-17th century ceramic exports in an old house","","","4.1","221","7 AM-9 PM","Admission fee","28","10","",""],
+["u","Hoi An Village Experience","Water buffalo, banh xeo class, crab fishing","","","5.0","949","8 AM-8 PM","Book ahead","43","14","",""],
+["u","Cam Kim Island","Woodcarvers' village, easy bike ride","","","4.7","78","Open 24 hours","Free","45","15","",""],
+["u","An Bang Beach","Beach with eateries, about 25 minutes from the Old Town","","","4.3","20,895","Open 24 hours","Sea may be rough","69","21","",""],
+["u","Hoi An sculpture promenade","Riverside promenade, lively at night","","","4.1","96","Not listed","Touristy","37","13","",""],
+["u","Hoi An Night Market","Lantern-lit street with food stalls, handicrafts, souvenirs and clothing","","","4.4","50,418","9 AM-10 PM","Busiest on weekend evenings","33","12","",""],
+["u","Quan Cong Temple","17th-century Chinese temple in the Old Town","","","4.4","217","Mon-Wed, Fri-Sun 7:30 AM-3:30 PM; Thu 7:30 AM-5:30 PM","Small, quick stop","25","10","",""],
+["u","Hằng Dũng Lantern Making Class","Hands-on lantern making and painting classes","","","4.9","843","9 AM-10 PM","English-speaking family run studio","28","10","",""],
+["u","Happy Smile Lantern","Lantern workshop and shop in the Old Town","","","5.0","1,071","Sat opens 12 AM-9 PM; other days 8 AM-9 PM","Make your own or buy ready-made","27","10","",""],
+["u","My Son Sanctuary","UNESCO Cham temple ruins in a valley, about an hour from Hoi An","","","4.5","8,273","6 AM-5 PM","Cash only, go early","","61","",""],
+["u","Marble Mountains (Da Nang)","Five hills with caves, pagodas and viewpoints, a short drive north","","","4.4","44,240","7 AM-5:30 PM","Go in the evening to avoid crowds","","38","",""],
+["u","Golden Bridge (Ba Na Hills)","Pedestrian bridge held up by giant stone hands in the mountains","","","4.6","15,988","8 AM-7 PM","Day trip from Hoi An, buy tickets in advance","","86","",""]
+]
+};
+/* toilets: [type,name,address,hours,stars,reviews,note,walk,drive,mapsUrl] */
+var M="https://maps.google.com/maps?cid=";
+var T={
+hcmc:[
+["Public toilet","Bach Dang Quay public toilet","Bach Dang riverfront","24 hours","4.4","17","Wheelchair accessible","8","5",M+"11991014984383195145"],
+["Public toilet","Public toilet, 79 Nguyen Hue","79 Nguyen Hue","6AM-10PM","3.9","72","Reviewers say clean","10","6",M+"12710615572698343614"],
+["Public toilet","Public toilet, 80 Truong Dinh (near park)","80 Truong Dinh","6AM-10PM","4.0","11","Free, fairly clean","21","9",M+"14102075466865528498"],
+["Public toilet","Public toilet, 80 Truong Dinh","80 Truong Dinh","Not 24h","4.5","14","Free, well kept, closed late night","22","9",M+"15049748227146985344"],
+["Public toilet","Public restroom by the park","Ben Thanh","6AM-7PM","3.8","26","Free, wheelchair accessible, busy Sunday mornings","23","9",M+"4590602549306502888"],
+["Public toilet","Public toilet FREE, park Zone A","Ben Thanh park","6AM-10PM","3.8","33","Free, not pristine","20","8",M+"1519931237538523959"],
+["Public toilet","Public toilet (Ben Thanh)","Ben Thanh","","4.5","29","","20","8",M+"8164541752285285431"],
+["Public toilet","Tao Dan Park free toilet","204 Nguyen Thi Minh Khai","24 hours","3.9","20","Free","25","10",M+"4596302112125190298"],
+["Public toilet","Public toilet, 85 Nguyen Thi Minh Khai","85 Nguyen Thi Minh Khai","24 hours","3.3","12","Low rating","25","10",M+"12444975378925793952"],
+["Public toilet","Free public toilet (Tan Dinh)","Tan Dinh","6AM-10PM","4.4","30","Free","26","10",M+"12159002300623877480"],
+["Mall restrooms","Vincom Center Dong Khoi","72 Le Thanh Ton","Mon-Fri 10AM-10PM; Sat-Sun 9:30AM-10PM","4.5","14,467","Best bet near the hotel","4","4",M+"15188274742999982402"],
+["Mall restrooms","Saigon Centre","67 Le Loi","9:30AM-9:30PM (Fri-Sun to 10PM)","4.5","20,117","Wheelchair-accessible restrooms","12","6",M+"1643415366400034868"],
+["Mall restrooms","Takashimaya","92-94 Nam Ky Khoi Nghia","9:30AM-9:30PM (Fri-Sun to 10PM)","4.4","451","","13","6",M+"14856576148547578023"],
+["Mall restrooms","Saigon Square","77-89 Nam Ky Khoi Nghia","9AM-9PM","4.1","9,504","Near Ben Thanh","13","7",M+"294265276674156626"]
+],
+cr:[
+["Beach restrooms","Long Beach public (Bai Dai)","Cam Lam","24 hours","4.6","253","Restrooms, showers and wheelchair-accessible restrooms listed","","17",M+"831527880823175920"],
+["Beach","Public beach, Cam Lam","Cam Lam","","4.6","56","Restroom NOT confirmed","","14",M+"3522730207487203804"],
+["Supermarket restroom","Dong Ho Mart 24/7","39 Pham Van Dong, Cam Lam","24 hours","4.4","304","Restroom listed","","13",M+"6689817344128099821"],
+["Supermarket restroom","WinMart Cam Ranh","2067 Hung Vuong, Cam Linh","8AM-10PM","4.1","204","Restroom listed; far south, near Cam Ranh city","","34",M+"3541872238880970824"]
+],
+nt:[
+["Public toilet","Beach public toilet","16 Tran Phu","","4.2","12","Near the beachfront","","48",M+"4265726340144942324"],
+["Public toilet","Free public WC","48 Tran Phu","","3.6","14","Free, basic","","46",M+"4616574450239262977"],
+["Public toilet","Public toilet, near the beach","Tran Phu area","","3.5","24","Free","","45",M+"12116059060723954680"],
+["Public toilet","Public toilet, Phan Chu Trinh","Phan Chu Trinh","","3.0","1","One review only, unreliable","","49",M+"2354305931313696583"],
+["Beach restrooms","Bai Duong beach","North Nha Trang","","4.4","51","Public restroom listed","","54",M+"1020198706026210988"],
+["Attraction restrooms","Po Nagar Temple","61 Hai Thang Tu","6AM-6PM","4.5","33,219","Restrooms incl. gender-neutral; cash only","","52",M+"1251841919817817468"],
+["Mall restrooms","Nha Trang Center","20 Tran Phu","9AM-10PM","4.2","12,172","Restrooms and changing tables","","48",M+"16329877035520827187"],
+["Mall restrooms","Vincom Plaza Tran Phu","78-80 Tran Phu","Mon-Fri 10AM-10PM; Sat-Sun 9:30AM-10PM","4.4","2,938","Wheelchair-accessible restrooms","","44",M+"3746041176463009964"],
+["Mall restrooms","Gold Coast Mall","01 Tran Hung Dao","9AM-10PM","4.4","1,675","Gender-neutral and accessible restrooms","","48",M+"7969175389610413624"],
+["Mall restrooms","AB Shopping Mall","44 Tran Phu","9:30AM-10PM","4.2","703","Opposite Nha Trang square","","46",M+"17909159392619597990"]
+],
+ha:[
+["Public toilet","Mister Loo (premium)","134c Nguyen Thai Hoc, Old Town","8AM-10PM","3.5","74","5,000-10,000 VND, reviewers say very clean","33","12",M+"15936023497472151060"],
+["Public toilet","Public toilet, Old Town","Old Town","24 hours","2.9","44","5,000 VND, hard to find","31","11",M+"6321710451459528685"],
+["Public toilet","WC cho Hoi An (market)","15 Bach Dang, Old Town","8AM-9PM","2.2","23","5,000 VND, reviewers say dirty","23","9",M+"10380417291915075044"],
+["Public toilet","Public restroom, An Hoi","2 Nguyen Phuc Chu, An Hoi","","4.2","9","Reviewers say surprisingly clean, few reviews","29","11",M+"16080311133716571115"],
+["Public toilet","Town restroom, Cao Hong Lanh","1 Cao Hong Lanh / 59B Nguyen Thi Minh Khai","","4.2","8","Very few reviews","38","13",M+"8484514229367663752"],
+["Public toilet","Public toilet, Hai Ba Trung","659 Hai Ba Trung","7AM-9PM","2.3","22","Low rating","33","12",M+"12360858314318396995"],
+["Beach restrooms","An Bang Beach","Hai Ba Trung, Hoi An Tay","24 hours","4.3","20,895","Public restrooms and showers listed; plus beach cafes","","12",M+"17081483334039810543"]
+]
+};
+var city="hcmc",cat="all",qs="",saved={},sortNear=true;
+try{saved=JSON.parse(localStorage.getItem("vn-saved")||"{}")}catch(e){saved={}}
+function persist(){try{localStorage.setItem("vn-saved",JSON.stringify(saved))}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function isNum(v){return v!==""&&!isNaN(Number(v))}
+function dirUrl(n,c){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(n+" "+c)}
+function mapsUrl(n,c){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+c)}
+function items(){
+  var c=CITIES.filter(function(x){return x.id===city})[0],out=[];
+  D[city].forEach(function(r,i){out.push({k:city+"-"+i,cat:r[0],name:r[1],what:r[2],price:r[3],lvl:r[4],stars:r[5],rev:r[6],hrs:r[7],note:r[8],walk:r[9],drive:r[10],web:r[11],ig:r[12],map:mapsUrl(r[1],c.q),dir:dirUrl(r[1],c.q)})});
+  T[city].forEach(function(r,i){out.push({k:city+"-t"+i,cat:"t",name:r[1],what:r[0]+" - "+r[2],price:"",lvl:"",stars:r[4],rev:r[5],hrs:r[3],note:r[6],walk:r[7],drive:r[8],web:"",ig:"",map:r[9],dir:dirUrl(r[1]+" "+r[2],c.q)})});
+  return out;
+}
+function render(){
+  var c=CITIES.filter(function(x){return x.id===city})[0];
+  document.getElementById("ttl").textContent=c.name;
+  document.getElementById("dates").textContent=c.dates+" · times from "+c.from;
+  var all=items(),ql=qs.toLowerCase();
+  var shown=all.filter(function(p){
+    if(cat==="saved"&&!saved[p.k])return false;
+    if(cat!=="all"&&cat!=="saved"&&p.cat!==cat)return false;
+    if(ql&&(p.name+" "+p.what+" "+p.note+" "+p.hrs).toLowerCase().indexOf(ql)<0)return false;
+    return true;
+  });
+  if(sortNear){var nv=function(v){return isNum(v)?Number(v):1e9};shown.sort(function(a,b){return (nv(a.drive)-nv(b.drive))||(nv(a.walk)-nv(b.walk))})}
+  document.getElementById("cnt").textContent=shown.length+" place"+(shown.length===1?"":"s");
+  var note=document.getElementById("note");
+  note.textContent=(city==="cr"?"Cam Ranh and Nha Trang times are by car from the Radisson Blu Resort (estimates, not routed). Nha Trang is about an hour away.":city==="nt"?"All Nha Trang drive times are from the Radisson Blu Resort, about an hour each way. Google ratings use the stars shown; check before you go.":"Walk and drive times are straight-line estimates from your hotel, not routed times.")+" Tap Directions for live routed times from where you are.";
+  var L=document.getElementById("list");L.textContent="";
+  if(!shown.length){L.appendChild(el("div","empty","Nothing here. Try another filter or clear the search."));return}
+  shown.forEach(function(p){
+    var d=el("div","card"),top=el("div","top");
+    top.appendChild(el("div","nm",p.name));
+    var s=el("button","save"+(saved[p.k]?" on":""),saved[p.k]?"♥":"♡");
+    s.setAttribute("aria-label","Save "+p.name);
+    s.onclick=function(){if(saved[p.k])delete saved[p.k];else saved[p.k]=1;persist();render()};
+    top.appendChild(s);d.appendChild(top);
+    var m=el("div","meta");
+    m.appendChild(el("span","tag",CATS[p.cat]));
+    if(p.stars&&isNum(p.stars))m.appendChild(el("span","tag p","★ "+p.stars+(p.rev?" ("+p.rev+")":"")));
+    if(p.lvl&&p.lvl!=="-")m.appendChild(el("span","tag p",p.lvl));
+    d.appendChild(m);
+    if(p.what)d.appendChild(el("div","ds",p.what));
+    if(p.price&&p.price!=="Not listed")d.appendChild(el("div","sm","Price per person: "+p.price+" VND"));
+    if(p.hrs)d.appendChild(el("div","sm","Hours: "+p.hrs));
+    var tm=[];
+    if(isNum(p.walk)&&Number(p.walk)>0)tm.push(p.walk+" min walk");
+    if(isNum(p.drive)&&Number(p.drive)>0)tm.push(p.drive+" min drive");
+    if(p.walk==="0"&&p.drive==="0")tm.push("At your hotel");
+    if(tm.length)d.appendChild(el("div","sm",tm.join(" · ")));
+    if(p.note)d.appendChild(el("div","sm"+(/unverified|NOT confirmed|unreliable|dirty|Low rating/i.test(p.note)?" warn":""),p.note));
+    var a=el("div","act"),b=el("a","btn m","Maps");b.href=p.map;b.target="_blank";b.rel="noopener";a.appendChild(b);
+    var dr=el("a","btn m","Directions");dr.href=p.dir;dr.target="_blank";dr.rel="noopener";a.appendChild(dr);
+    if(p.web){var w=el("a","btn","Website");w.href=p.web;w.target="_blank";w.rel="noopener";a.appendChild(w)}
+    if(p.ig){var g=el("a","btn","Instagram");g.href=p.ig;g.target="_blank";g.rel="noopener";a.appendChild(g)}
+    d.appendChild(a);L.appendChild(d);
+  });
+}
+function chips(){
+  var C=document.getElementById("chips");C.textContent="";
+  [["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["t","Toilets"],["saved","♥ Saved"]].forEach(function(x){
+    var b=el("button","chip"+(cat===x[0]?" on":""),x[1]);b.onclick=function(){cat=x[0];chips();render();window.scrollTo(0,0)};C.appendChild(b)});var so=el("button","chip"+(sortNear?" on":""),"↕ Closest first");so.onclick=function(){sortNear=!sortNear;chips();render()};C.appendChild(so);
+}
+function nav(){
+  var N=document.getElementById("nav");N.textContent="";
+  CITIES.forEach(function(c){
+    var b=el("button",city===c.id?"on":"");var t=el("b",null,c.short);b.appendChild(t);b.appendChild(document.createTextNode(c.sub));
+    b.onclick=function(){city=c.id;nav();render();window.scrollTo(0,0)};N.appendChild(b)});
+}
+document.getElementById("q").addEventListener("input",function(e){qs=e.target.value;render()});
+nav();chips();render();
+</script>
+</body>
+</html>
