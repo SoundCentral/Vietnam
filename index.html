@@ -32,7 +32,7 @@ h1{font-size:20px;margin:0 0 2px}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 <header>
-<div class="trow"><h1 id="ttl">Vietnam trip</h1><button class="chip" id="loc">📍 Near me</button></div>
+<div class="trow"><h1 id="ttl">Vietnam trip</h1><span class="tbtns"><button class="chip" id="mapbtn">🗺 Map</button><button class="chip" id="loc">📍 Near me</button></span></div>
 <div class="dates" id="dates"></div><div class="locmsg" id="locmsg"></div>
 <div class="lbl">City</div><div class="chips" id="cities"></div>
 <div class="lbl">Type</div><div class="chips" id="chips"></div>
@@ -511,7 +511,7 @@ function render(){
     return true;
   });
   if(nm()){shown.sort(function(a,b){return (a.km==null?1e9:a.km)-(b.km==null?1e9:b.km)})}else if(sortNear){var nv=function(v){return isNum(v)?Number(v):1e9};shown.sort(function(a,b){return (nv(a.drive)-nv(b.drive))||(nv(a.walk)-nv(b.walk))})}
-  document.getElementById("cnt").textContent=shown.length+" place"+(shown.length===1?"":"s");
+  window.lastShown=shown;document.getElementById("cnt").textContent=shown.length+" place"+(shown.length===1?"":"s");
   var note=document.getElementById("note");
   note.textContent=(city==="cf"?"Cafes in District 1 and nearby, all rated 4.0 or higher with 50+ Google reviews. Walk and drive times are estimates from your hotel.":city==="nz"?"Clothes shops on Nguyen Trai, District 1, near Ben Thanh and Pham Ngu Lao. Ratings and times are not checked: tap Maps or Directions.":city==="cr"?"Cam Ranh and Nha Trang times are by car from the Radisson Blu Resort (estimates, not routed). Nha Trang is about an hour away.":city==="nt"?"All Nha Trang drive times are from the Radisson Blu Resort, about an hour each way. Google ratings use the stars shown; check before you go.":"Walk and drive times are straight-line estimates from your hotel, not routed times.")+" Tap Directions for live routed times from where you are.";
   var L=document.getElementById("list");L.textContent="";
@@ -606,6 +606,82 @@ document.getElementById("q").addEventListener("input",function(e){qs=e.target.va
 try{var sc=localStorage.getItem("vn-city");if(sc&&CITIES.some(function(c){return c.id===sc}))city=sc}catch(e){}
 nav();chips();locBtn();dchips();render();
 try{if(localStorage.getItem("vn-near")==="1"&&navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:"geolocation"}).then(function(r){if(r.state==="granted")locOn()})}}catch(e){}
+</script>
+<style>
+.tbtns{display:flex;gap:6px;flex:none}
+#mapv{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#mapv.on{display:flex}
+#mapbar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+#mapbar b{flex:1;font-size:14.5px;line-height:1.3}
+#mapel{flex:1;isolation:isolate;background:#e8e4da}
+.leaflet-tooltip.pl{display:none;font-size:11px;padding:1px 5px;font-weight:600}
+#mapel.lab .leaflet-tooltip.pl{display:block}
+.mpop b{display:block;font-size:14px;margin-bottom:2px}
+.mpop span{display:block;font-size:12px;color:#555;margin-bottom:4px}
+.mpop a{display:inline-block;margin-top:4px;padding:6px 10px;border-radius:8px;background:#0e7c66;color:#fff;text-decoration:none;font-weight:600;font-size:13px}
+</style>
+<div id="mapv"><div id="mapbar"><b id="maptt"></b><button class="chip" id="mapclose">Close</button></div><div id="mapel"></div></div>
+<script>
+(function(){
+var LCSS="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",LJS="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+var map=null,layer=null,dot=null,watch=null,loading=false;
+var COL={s:"#d97706",n:"#7c3aed",c:"#0e7c66",k:"#db2777",u:"#2563eb",m:"#16a34a",t:"#6b6a64",y:"#92400e",e:"#ca8a04",r:"#0891b2",b:"#ea580c",v:"#65a30d"};
+var mv=document.getElementById("mapv"),tt=document.getElementById("maptt");
+function loadL(cb){
+  if(window.L){cb();return}
+  if(loading)return;loading=true;
+  var l=document.createElement("link");l.rel="stylesheet";l.href=LCSS;document.head.appendChild(l);
+  var sc=document.createElement("script");sc.src=LJS;
+  sc.onload=function(){loading=false;cb()};
+  sc.onerror=function(){loading=false;tt.textContent="The map could not load. Check your connection and try again."};
+  document.head.appendChild(sc);
+}
+function lab(){if(map)document.getElementById("mapel").classList.toggle("lab",map.getZoom()>=16)}
+function locate(){
+  if(!navigator.geolocation||watch!==null)return;
+  watch=navigator.geolocation.watchPosition(function(pos){
+    var ll=[pos.coords.latitude,pos.coords.longitude];
+    if(!dot){dot=L.circleMarker(ll,{radius:8,weight:3,color:"#fff",fillColor:"#2563eb",fillOpacity:1}).addTo(map)}else dot.setLatLng(ll);
+  },function(){},{enableHighAccuracy:true,maximumAge:10000});
+}
+function popup(p){
+  var d=document.createElement("div");d.className="mpop";
+  var n=document.createElement("b");n.textContent=p.name;d.appendChild(n);
+  var m=document.createElement("span");m.textContent=(CATS[p.cat]||"")+(p.stars&&isNum(p.stars)?" · ★ "+p.stars:"")+(p.hrs?" · "+p.hrs:"");d.appendChild(m);
+  var a=document.createElement("a");a.href="https://maps.apple.com/?ll="+p.g[0]+","+p.g[1]+"&q="+encodeURIComponent(p.name);a.target="_blank";a.rel="noopener";a.textContent="Open in Apple Maps";d.appendChild(a);
+  return d;
+}
+function draw(){
+  var all=window.lastShown||[],pts=all.filter(function(p){return p.g});
+  tt.textContent=pts.length?(pts.length+" of "+all.length+" places on the map. Zoom in for names, tap a dot for details."):"No map pins for this view yet. Only Saigon has map coordinates so far.";
+  if(!map){
+    map=L.map("mapel",{zoomControl:true});
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+    map.on("zoomend",lab);
+  }
+  if(layer)layer.remove();
+  layer=L.layerGroup().addTo(map);
+  var b=[];
+  pts.forEach(function(p){
+    var ll=[p.g[0],p.g[1]];b.push(ll);
+    var m=L.circleMarker(ll,{radius:9,weight:2,color:"#fff",fillColor:COL[p.cat]||"#0e7c66",fillOpacity:.95}).addTo(layer);
+    m.bindTooltip(p.name,{permanent:true,direction:"right",offset:[8,0],className:"pl"});
+    m.bindPopup(popup(p));
+  });
+  if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:17});else map.setView([10.776,106.700],13);
+  setTimeout(function(){map.invalidateSize();lab()},60);
+  locate();
+}
+document.getElementById("mapbtn").onclick=function(){
+  mv.classList.add("on");tt.textContent="Loading map...";
+  loadL(draw);
+};
+document.getElementById("mapclose").onclick=function(){
+  mv.classList.remove("on");
+  if(watch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watch)}watch=null;
+  if(dot){dot.remove();dot=null}
+};
+})();
 </script>
 </body>
 </html>
