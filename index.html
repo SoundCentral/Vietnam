@@ -32,6 +32,7 @@ h1{font-size:20px;margin:0 0 2px}
 <div class="dates" id="dates"></div>
 <div class="lbl">City</div><div class="chips" id="cities"></div>
 <div class="lbl">Type</div><div class="chips" id="chips"></div>
+<div class="lbl">Near me</div><div class="chips" id="near"></div>
 <div class="lbl">Distance from hotel</div><div class="chips" id="dist"></div>
 <input id="q" type="search" placeholder="Search places, dishes, notes" autocomplete="off">
 </header>
@@ -394,6 +395,9 @@ ha:[
 ],
 nz:[]
 };
+var G={"hcmc|Đỉnh Bread & Tea":[10.763536,106.691136],"hcmc|Bánh Mì The One":[10.772326,106.694575],"hcmc|Hủ Tiếu Hồng Phát":[10.771755,106.694231],"hcmc|Bánh Mì Phố Cổ 159":[10.770668,106.687624],"hcmc|Bánh Mì Mẹ Ỉn":[10.773823,106.697978],"hcmc|Phở Phát Tài":[10.767138,106.694358],"hcmc|Bánh Mì Bà Huynh":[10.766308,106.688249],"hcmc|Ho Thi Ky Food Street":[10.766326,106.675995],"hcmc|Ben Nghe Street Food":[10.777317,106.697756],"hcmc|Vinh Khanh Food Street":[10.761859,106.702236],"hcmc|Pho Hung":[10.764889,106.687705],"hcmc|Bánh Mì Huynh Hoa":[10.771523,106.692397],"hcmc|NÔM Dining":[10.794048,106.689627],"hcmc|The Albion by Kirk Westaway":[10.782411,106.697261],"hcmc|Cloud Nine Restaurant":[10.773199,106.695678],"hcmc|The Capital Grille":[10.771778,106.704375],"hcmc|East Restaurant by Ngo Thanh Hoa":[10.7769,106.688134],"hcmc|SÂM Saigon":[10.793999,106.689605],"hcmc|Å by TUNG":[10.792514,106.690587],"hcmc|ST25 by KOTO":[10.784088,106.702586],"hcmc|Madame Lam":[10.803053,106.739003],"hcmc|Noir. Dining in the Dark":[10.786637,106.694678],"hcmc|SENS Dine & Wine":[10.771579,106.704204],"hcmc|Quince Saigon":[10.766199,106.699217],"hcmc|CoCo Dining":[10.780688,106.693282],"hcmc|Le Corto":[10.777809,106.704651],"hcmc|Anan Saigon":[10.771729,106.702893],"hcmc|De Tham Restaurant":[10.768244,106.69363],"hcmc|Tung's Restaurant":[10.772543,106.696482],"hcmc|A Taste Of Saigon - Old Market":[10.773845,106.702178],"hcmc|Home Saigon":[10.768258,106.693968],"hcmc|Cơm Niêu Cyclo Resto":[10.773101,106.694074],"hcmc|Den Long":[10.769718,106.69076],"hcmc|Vo Roof":[10.772118,106.702729],"hcmc|MANA Station":[10.776731,106.704784],"hcmc|My Banh Mi":[10.779236,106.700324],"hcmc|Hoa Túc Saigon":[10.7785,106.703774],"hcmc|Inspirée Vintage":[10.770458,106.69026],"hcmc|111 Concept Store":[10.772091,106.702739],"hcmc|THUY DESIGN HOUSE":[10.77699,106.700003],"hcmc|Rue Miche Boutique":[10.784222,106.698012],"hcmc|Mauve":[10.773888,106.698149],"hcmc|Lơ Boutique":[10.775181,106.700462],"hcmc|Binh Tay Market":[10.749364,106.651045],"hcmc|Tan Dinh Market":[10.789891,106.690024],"hcmc|Xom Chieu Market":[10.76356,106.706006],"hcmc|Tan Binh Market":[10.786105,106.653277],"hcmc|Saigon Square":[10.772704,106.700209],"hcmc|Russian Market":[10.780474,106.700164],"hcmc|An Dong Market":[10.758199,106.672282],"hcmc|Ben Thanh Market":[10.772517,106.698021],"hcmc|Jade Emperor Pagoda":[10.791996,106.698179],"hcmc|Chùa Chantarangsay":[10.786245,106.682811],"hcmc|Chùa Vạn Phật":[10.75337,106.6753],"hcmc|Vietnamese National Pagoda":[10.772128,106.67335],"hcmc|Phổ Quang Pagoda":[10.805083,106.66866],"hcmc|Vĩnh Nghiêm Buddhist Temple":[10.79039,106.68228],"hcmc|Giác Lâm Buddhist Temple":[10.778707,106.649191],"hcmc|Thiên Hậu Pagoda":[10.75325,106.661174],"hcmc|Independence Palace":[10.776994,106.695302],"hcmc|Traditional Medicine Museum (Fito)":[10.776192,106.671889],"hcmc|Ho Chi Minh City Fine Arts Museum":[10.769947,106.699216],"hcmc|Museum of Ho Chi Minh City":[10.775918,106.699632],"hcmc|War Remnants Museum":[10.779511,106.692092],"hcmc|Golden Dragon Water Puppet Theater":[10.77626,106.692537],"hcmc|Notre Dame Cathedral of Saigon":[10.779785,106.699019],"hcmc|Nguyen Hue Walking Street":[10.774041,106.703724],"hcmc|Saigon Central Post Office":[10.779913,106.699902],"hcmc|Saigon Skydeck (Bitexco Tower)":[10.771567,106.704246],"hcmc|Tao Dan Park":[10.77558,106.69208],"hcmc|September 23rd Park":[10.768711,106.69234],"hcmc|Riverside Park":[10.774972,106.706427],"hcmc|Saigon Zoo and Botanical Gardens":[10.787334,106.705057],"hcmc|One River - Mekong Eatery":[10.7798895,106.7030267],"hcmc|Phở Việt Nam":[10.7881865,106.6885695],"hcmc|Hoang's Kitchen":[10.7813151,106.7055893],"hcmc|Été Project":[10.7888863,106.6763341],"hcmc|HCMC History Museum":[10.788075,106.7047291],"hcmc|Bếp Mẹ Ỉn":[10.7738567,106.6980798],"nz|TinFour Clothing":[10.7696155,106.6907176],"nz|Secodee":[10.7703012,106.6919923],"nz|Cara Club":[10.7699408,106.6915403],"nz|Dottie":[10.7692873,106.6900867],"nz|LEN Clothing":[10.76454,106.6876572],"nz|LSOUL":[10.7644973,106.6875889],"nz|Dear Jose":[10.7704449,106.692226],"nz|Kido Studiowear":[10.7703789,106.6921621],"nz|Nosbyn":[10.771839,106.6975746],"nz|Miều Fashionista":[10.7644528,106.6874995]};
+var me=null,nearMe=false;
+function hav(a,b,c,d){var R=6371,p=Math.PI/180,x=Math.sin((c-a)*p/2),y=Math.sin((d-b)*p/2),h=x*x+Math.cos(a*p)*Math.cos(c*p)*y*y;return 2*R*Math.asin(Math.sqrt(h))}
 var city="hcmc",cat="all",dst="any",qs="",saved={},sortNear=true;
 var DIST=[["any","Any"],["walk","Walkable (15 min or less)"],["d10","Up to 10 min drive"],["d20","10-20 min drive"],["far","20+ min drive"]];
 function inDist(p){if(dst==="any")return true;var w=isNum(p.walk)?Number(p.walk):null,d=isNum(p.drive)?Number(p.drive):null;if(d===null&&w===null)return false;if(dst==="walk")return w!==null&&w<=15;if(d===null)return false;if(dst==="d10")return d<=10;if(dst==="d20")return d>10&&d<=20;return d>20}
@@ -412,6 +416,7 @@ function items(){
   var c=CITIES.filter(function(x){return x.id===city})[0],out=[];
   D[city].forEach(function(r,i){out.push({k:city+"-"+i,cat:r[0],name:r[1],what:r[2],price:r[3],lvl:r[4],stars:r[5],rev:r[6],hrs:r[7],note:r[8],walk:r[9],drive:r[10],web:r[11],ig:r[12],map:mapsUrl(r[1],c.q),dir:dirUrl(r[1],c.q),cp:r[1]+", "+c.q+", Vietnam"})});
   T[city].forEach(function(r,i){out.push({k:city+"-t"+i,cat:"t",name:r[1],what:r[0]+" - "+r[2],price:"",lvl:"",stars:r[4],rev:r[5],hrs:r[3],note:r[6],walk:r[7],drive:r[8],web:"",ig:"",map:r[9],dir:dirUrl(r[1]+" "+r[2],c.q),cp:r[1]+", "+r[2]+", "+c.q+", Vietnam"})});
+  out.forEach(function(p){var g=G[city+"|"+p.name];p.g=g||null;p.km=(me&&g)?hav(me[0],me[1],g[0],g[1]):null});
   return out;
 }
 function render(){
@@ -426,7 +431,7 @@ function render(){
     if(ql&&(p.name+" "+p.what+" "+p.note+" "+p.hrs).toLowerCase().indexOf(ql)<0)return false;
     return true;
   });
-  if(sortNear){var nv=function(v){return isNum(v)?Number(v):1e9};shown.sort(function(a,b){return (nv(a.drive)-nv(b.drive))||(nv(a.walk)-nv(b.walk))})}
+  if(nearMe&&me){shown.sort(function(a,b){return (a.km==null?1e9:a.km)-(b.km==null?1e9:b.km)})}else if(sortNear){var nv=function(v){return isNum(v)?Number(v):1e9};shown.sort(function(a,b){return (nv(a.drive)-nv(b.drive))||(nv(a.walk)-nv(b.walk))})}
   document.getElementById("cnt").textContent=shown.length+" place"+(shown.length===1?"":"s");
   var note=document.getElementById("note");
   note.textContent=(city==="nz"?"Clothes shops on Nguyen Trai, District 1, near Ben Thanh and Pham Ngu Lao. Ratings and times are not checked: tap Maps or Directions.":city==="cr"?"Cam Ranh and Nha Trang times are by car from the Radisson Blu Resort (estimates, not routed). Nha Trang is about an hour away.":city==="nt"?"All Nha Trang drive times are from the Radisson Blu Resort, about an hour each way. Google ratings use the stars shown; check before you go.":"Walk and drive times are straight-line estimates from your hotel, not routed times.")+" Tap Directions for live routed times from where you are.";
@@ -447,6 +452,7 @@ function render(){
     if(p.what)d.appendChild(el("div","ds",p.what));
     if(p.price&&p.price!=="Not listed")d.appendChild(el("div","sm","Price per person: "+p.price+" VND"));
     if(p.hrs)d.appendChild(el("div","sm","Hours: "+p.hrs));
+    if(nearMe&&me){d.appendChild(el("div","sm",p.km!=null?"About "+(p.km<1?Math.round(p.km*1000)+" m":p.km.toFixed(1)+" km")+" from you (straight line, roughly "+Math.max(1,Math.round(p.km*1.3/5*60))+" min walk)":"Distance from you: not available, tap Directions"))}
     var tm=[];
     if(isNum(p.walk)&&Number(p.walk)>0)tm.push(p.walk+" min walk");
     if(isNum(p.drive)&&Number(p.drive)>0)tm.push(p.drive+" min drive");
@@ -465,6 +471,18 @@ function chips(){
   var C=document.getElementById("chips");C.textContent="";
   [["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["t","Toilets"],["saved","♥ Saved"]].forEach(function(x){
     var b=el("button","chip"+(cat===x[0]?" on":""),x[1]);b.onclick=function(){cat=x[0];chips();render();window.scrollTo(0,0)};C.appendChild(b)});var so=el("button","chip"+(sortNear?" on":""),"↕ Closest first");so.onclick=function(){sortNear=!sortNear;chips();render()};C.appendChild(so);
+}
+function nchips(msg){
+  var C=document.getElementById("near");C.textContent="";
+  var b=el("button","chip"+(nearMe&&me?" on":""),nearMe&&me?"Near me: on (tap to turn off)":"Sort by distance from my location");
+  b.onclick=function(){
+    if(nearMe){nearMe=false;nchips();render();return}
+    if(!navigator.geolocation){nchips("Location is not available in this browser");return}
+    b.textContent="Finding you...";
+    navigator.geolocation.getCurrentPosition(function(p){me=[p.coords.latitude,p.coords.longitude];nearMe=true;nchips();render();window.scrollTo(0,0)},function(){nchips("Location blocked. Allow location for this site in your browser settings, then try again.")},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  };C.appendChild(b);
+  if(nearMe&&me){var r=el("button","chip","Refresh location");r.onclick=function(){nearMe=false;b.click()};C.appendChild(r)}
+  if(msg){C.appendChild(el("span","sm",msg))}
 }
 function dchips(){
   var C=document.getElementById("dist");C.textContent="";
@@ -485,7 +503,7 @@ function nav(){
 }
 document.getElementById("q").addEventListener("input",function(e){qs=e.target.value;render()});
 try{var sc=localStorage.getItem("vn-city");if(sc&&CITIES.some(function(c){return c.id===sc}))city=sc}catch(e){}
-nav();chips();dchips();render();
+nav();chips();nchips();dchips();render();
 </script>
 </body>
 </html>
