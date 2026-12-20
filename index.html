@@ -403,10 +403,10 @@ var me=null,nearMe=false;
 function hav(a,b,c,d){var R=6371,p=Math.PI/180,x=Math.sin((c-a)*p/2),y=Math.sin((d-b)*p/2),h=x*x+Math.cos(a*p)*Math.cos(c*p)*y*y;return 2*R*Math.asin(Math.sqrt(h))}
 var city="hcmc",cat="all",dst="any",qs="",saved={},sortNear=true;
 var DIST_H=[["any","Any"],["walk","Walkable (15 min or less)"],["d10","Up to 10 min drive"],["d20","10-20 min drive"],["far","20+ min drive"]];
-var DIST_M=[["any","Any"],["k1","Under 1 km"],["k3","Under 3 km"],["k7","3-7 km"],["kf","7+ km"]];
+var DIST_M=[["any","Any"],["k1","Under 10 min walk"],["k3","Under 20 min walk"],["k7","20-45 min walk"],["kf","45+ min walk"]];
 function inDist(p){
   if(dst==="any")return true;
-  if(nm()){var k=p.km;if(k==null)return false;if(dst==="k1")return k<1;if(dst==="k3")return k<3;if(dst==="k7")return k>=3&&k<7;return k>=7}
+  if(nm()){var k=p.km;if(k==null)return false;var mn=k*15.6;if(dst==="k1")return mn<10;if(dst==="k3")return mn<20;if(dst==="k7")return mn>=20&&mn<45;return mn>=45}
   var w=isNum(p.walk)?Number(p.walk):null,d=isNum(p.drive)?Number(p.drive):null;if(d===null&&w===null)return false;if(dst==="walk")return w!==null&&w<=15;if(d===null)return false;if(dst==="d10")return d<=10;if(dst==="d20")return d>10&&d<=20;return d>20}
 try{saved=JSON.parse(localStorage.getItem("vn-saved")||"{}")}catch(e){saved={}}
 function persist(){try{localStorage.setItem("vn-saved",JSON.stringify(saved))}catch(e){}}
@@ -480,7 +480,7 @@ function chips(){
   [["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["t","Toilets"],["saved","♥ Saved"]].forEach(function(x){
     var b=el("button","chip"+(cat===x[0]?" on":""),x[1]);b.onclick=function(){cat=x[0];chips();render();window.scrollTo(0,0)};C.appendChild(b)});var so=el("button","chip"+(sortNear?" on":""),"↕ Closest first");so.onclick=function(){sortNear=!sortNear;chips();render()};C.appendChild(so);
 }
-function fmtKm(k){return k<1?Math.round(k*100)*10+" m":k<100?k.toFixed(1)+" km":Math.round(k)+" km"}
+function fmtKm(k){var m=Math.max(1,Math.round(k*1.3/5*60));if(m<60)return m+" min walk";var h=Math.floor(m/60),r=m%60;return (k>=100?Math.round(k)+" km":h+" h "+r+" min walk")}
 function hasG(){for(var k in G){if(k.indexOf(city+"|")===0)return true}return false}
 function nm(){return !!(nearMe&&me&&hasG())}
 var watchId=null,lastPos=null;
@@ -490,7 +490,7 @@ function checkFar(){
   if(!nearMe||!me){return}
   if(!hasG()){setMsg("Near me is not set up for "+CITIES.filter(function(c){return c.id===city})[0].short+" yet, so you see times from your hotel.");return}
   var ks=items().map(function(p){return p.km}).filter(function(k){return k!=null});
-  if(ks.length&&Math.min.apply(null,ks)>100)setMsg("You are "+fmtKm(Math.min.apply(null,ks))+" from this city, so distances here are not useful.");else setMsg("Sorted nearest first, straight-line distance from your location.");
+  if(ks.length&&Math.min.apply(null,ks)>100)setMsg("You are "+fmtKm(Math.min.apply(null,ks))+" from this city, so distances here are not useful.");else setMsg("Sorted nearest first. Walking times are estimates from straight-line distance.");
 }
 function locOff(msg){
   nearMe=false;me=null;lastPos=null;dst="any";
