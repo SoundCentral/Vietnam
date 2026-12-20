@@ -624,7 +624,7 @@ try{if(localStorage.getItem("vn-near")==="1"&&navigator.permissions&&navigator.p
 <script>
 (function(){
 var LCSS="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",LJS="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
-var map=null,layer=null,dot=null,watch=null,loading=false;
+var map=null,layer=null,dot=null,watch=null,loading=false,upos=null;
 var COL={s:"#d97706",n:"#7c3aed",c:"#0e7c66",k:"#db2777",u:"#2563eb",m:"#16a34a",t:"#6b6a64",y:"#92400e",e:"#ca8a04",r:"#0891b2",b:"#ea580c",v:"#65a30d"};
 var mv=document.getElementById("mapv"),tt=document.getElementById("maptt");
 function loadL(cb){
@@ -636,12 +636,14 @@ function loadL(cb){
   sc.onerror=function(){loading=false;tt.textContent="The map could not load. Check your connection and try again."};
   document.head.appendChild(sc);
 }
-function lab(){if(map)document.getElementById("mapel").classList.toggle("lab",map.getZoom()>=16)}
+function lab(){if(map)document.getElementById("mapel").classList.toggle("lab",map.getZoom()>=14)}
 function locate(){
   if(!navigator.geolocation||watch!==null)return;
   watch=navigator.geolocation.watchPosition(function(pos){
     var ll=[pos.coords.latitude,pos.coords.longitude];
+    var first=!upos;upos=ll;
     if(!dot){dot=L.circleMarker(ll,{radius:8,weight:3,color:"#fff",fillColor:"#2563eb",fillOpacity:1}).addTo(map)}else dot.setLatLng(ll);
+    if(first)draw();
   },function(){},{enableHighAccuracy:true,maximumAge:10000});
 }
 function popup(p){
@@ -653,7 +655,10 @@ function popup(p){
 }
 function draw(){
   var all=window.lastShown||[],pts=all.filter(function(p){return p.g});
-  tt.textContent=pts.length?(pts.length+" of "+all.length+" places on the map. Zoom in for names, tap a dot for details."):"No map pins for this view yet. Only Saigon has map coordinates so far.";
+  function dist(p){return upos?hav(upos[0],upos[1],p.g[0],p.g[1]):(isNum(p.walk)?+p.walk:9999)}
+  pts.sort(function(a,b){return dist(a)-dist(b)});
+  pts=pts.slice(0,10);
+  tt.textContent=pts.length?("Closest "+pts.length+" to "+(upos?"you":"the hotel")+" from this list. Tap a dot for details."):"No map pins for this view yet. Only Saigon has map coordinates so far.";
   if(!map){
     map=L.map("mapel",{zoomControl:true});
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
@@ -668,6 +673,7 @@ function draw(){
     m.bindTooltip(p.name,{permanent:true,direction:"right",offset:[8,0],className:"pl"});
     m.bindPopup(popup(p));
   });
+  if(upos)b.push(upos);
   if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:17});else map.setView([10.776,106.700],13);
   setTimeout(function(){map.invalidateSize();lab()},60);
   locate();
@@ -679,7 +685,7 @@ document.getElementById("mapbtn").onclick=function(){
 document.getElementById("mapclose").onclick=function(){
   mv.classList.remove("on");
   if(watch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watch)}watch=null;
-  if(dot){dot.remove();dot=null}
+  if(dot){dot.remove();dot=null}upos=null;
 };
 })();
 </script>
