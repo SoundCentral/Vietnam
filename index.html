@@ -79,7 +79,7 @@ var CITIES=[
 {id:"cf",name:"Cafes",short:"Cafes",sub:"Saigon",dates:"Cafes in Ho Chi Minh City",from:"Silverland May Hotel",q:"Ho Chi Minh City"},
 {id:"nz",name:"Nguyen Trai Street",short:"Nguyen Trai",sub:"clothes",dates:"Clothes shops, District 1",from:"Silverland May Hotel (not yet checked)",q:"Ho Chi Minh City"}
 ];
-var CATS={y:"Specialty coffee",e:"Egg coffee",r:"Rooftop and views",b:"Brunch and bakery",v:"Vietnamese style",s:"Street food",n:"Nice dining",c:"Casual dining",k:"Shopping",u:"Sights and tours",g:"Museums",w:"Nature",i:"Interactive",m:"Convenience stores",t:"Toilets"};
+var CATS={y:"Specialty coffee",e:"Egg coffee",r:"Rooftop and views",b:"Brunch and bakery",v:"Vietnamese style",s:"Street food",n:"Nice dining",c:"Casual dining",k:"Shopping",u:"Sights and tours",g:"Museums",w:"Nature",i:"Interactive",m:"Convenience stores",t:"Toilets",a:"ATMs"};
 /* row: [cat,name,what,price,level,stars,reviews,hours,note,walk,drive,website,instagram] */
 var D={
 hcmc:[
@@ -194,6 +194,12 @@ hcmc:[
 ["m","7-Eleven","Ready meals, drinks and snacks","","","","","Not checked","Mostly in Ho Chi Minh City. Exact store not checked","","","","","7-Eleven near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
 ["m","Ministop","Japanese (Aeon) chain with quick food and drinks","","","","","Usually 24 hours","Most stores are in Ho Chi Minh City and the south. Exact store not checked","","","","","Ministop near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
 ["m","WinMart+","Vietnamese mini-supermarket: more of a small grocery, with fresh produce and local products","","","","","Not checked","Good for water and groceries. Its newer WiN ON 24-hour format has only a few outlets so far. Exact store not checked","","","https://www.winmart.vn/","","WinMart+ near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"]
+["a","VPBank ATM","Best for foreign cards: no bank fee reported and up to 10,000,000 VND per withdrawal (some machines stop at 5,000,000)","","","","","Usually 24 hours","Fees reported by travel guides, not official. The screen shows the real fee before you confirm. Fewer machines than the state banks","","","","","VPBank ATM near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["a","ACB ATM","Reported fee-free or about 30,000-55,000 VND depending on the guide; around 3,000,000 VND per withdrawal","","","","","Usually 24 hours","Guides disagree on the fee, so check the screen","","","","","ACB ATM near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["a","Vietcombank ATM","Very common. About 50,000 VND fee reported; limit 2,000,000-5,000,000 VND per withdrawal","","","","","Usually 24 hours","Several small withdrawals add up in fees","","","","","Vietcombank ATM near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["a","BIDV ATM","Common state bank; fee reported around 30,000 VND, limit not confirmed","","","","","Usually 24 hours","Older reports, check the screen","","","","","BIDV ATM near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["a","Agribank ATM","Widest network, including smaller towns; fee reported about 22,000 VND, limit about 3,000,000 VND","","","","","Usually 24 hours","Useful in Cam Ranh and Nha Trang","","","","","Agribank ATM near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["a","Techcombank ATM","Common in District 1; foreign-card fee and limit not confirmed","","","","","Usually 24 hours","Check the screen before confirming","","","","","Techcombank ATM near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
 ],
 cr:[
 ["n","Panorama (Mövenpick Resort)","All-day dining with pool and sea view, strong seafood","Not listed","$$$*","4.8","432","Breakfast listed 6-10:30 AM","Only breakfast hours are listed, check for dinner","4","4","https://movenpickresortcamranh.com/dining-new/panorama-restaurant/",""],
@@ -549,7 +555,7 @@ function render(){
 }
 function chips(){
   var C=document.getElementById("chips");C.textContent="";
-  var L=city==="cf"?[["all","All"],["y","Specialty coffee"],["e","Egg coffee"],["v","Vietnamese style"],["r","Rooftop and views"],["b","Brunch and bakery"],["saved","♥ Saved"]]:[["all","All"]].concat(city==="hcmc"?[["f","Cafes"]]:[]).concat([["t","Toilets"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["g","Museums"],["w","Nature"],["i","Interactive"],["u","Sights and tours"],["m","Convenience"],["saved","♥ Saved"]]);
+  var L=city==="cf"?[["all","All"],["y","Specialty coffee"],["e","Egg coffee"],["v","Vietnamese style"],["r","Rooftop and views"],["b","Brunch and bakery"],["saved","♥ Saved"]]:[["all","All"]].concat(city==="hcmc"?[["f","Cafes"]]:[]).concat([["t","Toilets"],["a","ATMs"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["g","Museums"],["w","Nature"],["i","Interactive"],["u","Sights and tours"],["m","Convenience"],["saved","♥ Saved"]]);
   L.forEach(function(x){
     var b=el("button","chip"+(cat===x[0]?" on":""),x[1]);b.onclick=function(){cat=x[0];chips();render();window.scrollTo(0,0)};C.appendChild(b)});var so=el("button","chip"+(sortNear?" on":""),"↕ Closest first");so.onclick=function(){sortNear=!sortNear;chips();render()};C.appendChild(so);
 }
