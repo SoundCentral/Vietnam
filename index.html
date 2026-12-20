@@ -17,6 +17,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacS
 <style>
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
 h1{font-size:20px;margin:0 0 2px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#loc{white-space:nowrap}
+.locmsg{font-size:12.5px;color:var(--mute);margin:-4px 0 6px}
+.locmsg:empty{display:none}
 .dates{font-size:13px;color:var(--mute);margin-bottom:8px}
 #q{margin-top:8px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
 .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:8px 0 0}
@@ -28,12 +32,11 @@ h1{font-size:20px;margin:0 0 2px}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 <header>
-<h1 id="ttl">Vietnam trip</h1>
-<div class="dates" id="dates"></div>
+<div class="trow"><h1 id="ttl">Vietnam trip</h1><button class="chip" id="loc">📍 Near me</button></div>
+<div class="dates" id="dates"></div><div class="locmsg" id="locmsg"></div>
 <div class="lbl">City</div><div class="chips" id="cities"></div>
 <div class="lbl">Type</div><div class="chips" id="chips"></div>
-<div class="lbl">Near me</div><div class="chips" id="near"></div>
-<div class="lbl">Distance from hotel</div><div class="chips" id="dist"></div>
+<div class="lbl" id="dlbl">Distance from hotel</div><div class="chips" id="dist"></div>
 <input id="q" type="search" placeholder="Search places, dishes, notes" autocomplete="off">
 </header>
 <style>
@@ -399,8 +402,12 @@ var G={"hcmc|Đỉnh Bread & Tea":[10.763536,106.691136],"hcmc|Bánh Mì The One
 var me=null,nearMe=false;
 function hav(a,b,c,d){var R=6371,p=Math.PI/180,x=Math.sin((c-a)*p/2),y=Math.sin((d-b)*p/2),h=x*x+Math.cos(a*p)*Math.cos(c*p)*y*y;return 2*R*Math.asin(Math.sqrt(h))}
 var city="hcmc",cat="all",dst="any",qs="",saved={},sortNear=true;
-var DIST=[["any","Any"],["walk","Walkable (15 min or less)"],["d10","Up to 10 min drive"],["d20","10-20 min drive"],["far","20+ min drive"]];
-function inDist(p){if(dst==="any")return true;var w=isNum(p.walk)?Number(p.walk):null,d=isNum(p.drive)?Number(p.drive):null;if(d===null&&w===null)return false;if(dst==="walk")return w!==null&&w<=15;if(d===null)return false;if(dst==="d10")return d<=10;if(dst==="d20")return d>10&&d<=20;return d>20}
+var DIST_H=[["any","Any"],["walk","Walkable (15 min or less)"],["d10","Up to 10 min drive"],["d20","10-20 min drive"],["far","20+ min drive"]];
+var DIST_M=[["any","Any"],["k1","Under 1 km"],["k3","Under 3 km"],["k7","3-7 km"],["kf","7+ km"]];
+function inDist(p){
+  if(dst==="any")return true;
+  if(nm()){var k=p.km;if(k==null)return false;if(dst==="k1")return k<1;if(dst==="k3")return k<3;if(dst==="k7")return k>=3&&k<7;return k>=7}
+  var w=isNum(p.walk)?Number(p.walk):null,d=isNum(p.drive)?Number(p.drive):null;if(d===null&&w===null)return false;if(dst==="walk")return w!==null&&w<=15;if(d===null)return false;if(dst==="d10")return d<=10;if(dst==="d20")return d>10&&d<=20;return d>20}
 try{saved=JSON.parse(localStorage.getItem("vn-saved")||"{}")}catch(e){saved={}}
 function persist(){try{localStorage.setItem("vn-saved",JSON.stringify(saved))}catch(e){}}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -431,7 +438,7 @@ function render(){
     if(ql&&(p.name+" "+p.what+" "+p.note+" "+p.hrs).toLowerCase().indexOf(ql)<0)return false;
     return true;
   });
-  if(nearMe&&me){shown.sort(function(a,b){return (a.km==null?1e9:a.km)-(b.km==null?1e9:b.km)})}else if(sortNear){var nv=function(v){return isNum(v)?Number(v):1e9};shown.sort(function(a,b){return (nv(a.drive)-nv(b.drive))||(nv(a.walk)-nv(b.walk))})}
+  if(nm()){shown.sort(function(a,b){return (a.km==null?1e9:a.km)-(b.km==null?1e9:b.km)})}else if(sortNear){var nv=function(v){return isNum(v)?Number(v):1e9};shown.sort(function(a,b){return (nv(a.drive)-nv(b.drive))||(nv(a.walk)-nv(b.walk))})}
   document.getElementById("cnt").textContent=shown.length+" place"+(shown.length===1?"":"s");
   var note=document.getElementById("note");
   note.textContent=(city==="nz"?"Clothes shops on Nguyen Trai, District 1, near Ben Thanh and Pham Ngu Lao. Ratings and times are not checked: tap Maps or Directions.":city==="cr"?"Cam Ranh and Nha Trang times are by car from the Radisson Blu Resort (estimates, not routed). Nha Trang is about an hour away.":city==="nt"?"All Nha Trang drive times are from the Radisson Blu Resort, about an hour each way. Google ratings use the stars shown; check before you go.":"Walk and drive times are straight-line estimates from your hotel, not routed times.")+" Tap Directions for live routed times from where you are.";
@@ -447,17 +454,18 @@ function render(){
     var m=el("div","meta");
     m.appendChild(el("span","tag",CATS[p.cat]));
     if(p.stars&&isNum(p.stars))m.appendChild(el("span","tag p","★ "+p.stars+(p.rev?" ("+p.rev+")":"")));
+    if(nm()&&p.km!=null)m.appendChild(el("span","tag p","📍 "+fmtKm(p.km)));
     if(p.lvl&&p.lvl!=="-")m.appendChild(el("span","tag p",p.lvl));
     d.appendChild(m);
     if(p.what)d.appendChild(el("div","ds",p.what));
     if(p.price&&p.price!=="Not listed")d.appendChild(el("div","sm","Price per person: "+p.price+" VND"));
     if(p.hrs)d.appendChild(el("div","sm","Hours: "+p.hrs));
-    if(nearMe&&me){d.appendChild(el("div","sm",p.km!=null?"About "+(p.km<1?Math.round(p.km*1000)+" m":p.km.toFixed(1)+" km")+" from you (straight line, roughly "+Math.max(1,Math.round(p.km*1.3/5*60))+" min walk)":"Distance from you: not available, tap Directions"))}
     var tm=[];
+    if(!nm()){
     if(isNum(p.walk)&&Number(p.walk)>0)tm.push(p.walk+" min walk");
     if(isNum(p.drive)&&Number(p.drive)>0)tm.push(p.drive+" min drive");
     if(p.walk==="0"&&p.drive==="0")tm.push("At your hotel");
-    if(tm.length)d.appendChild(el("div","sm",tm.join(" · ")));
+    if(tm.length)d.appendChild(el("div","sm",tm.join(" · ")+(p.walk==="0"&&p.drive==="0"?"":" from hotel")))}
     if(p.note)d.appendChild(el("div","sm"+(/unverified|NOT confirmed|unreliable|dirty|Low rating/i.test(p.note)?" warn":""),p.note));
     var a=el("div","act"),b=el("a","btn m","Maps");b.href=p.map;b.target="_blank";b.rel="noopener";a.appendChild(b);
     var dr=el("a","btn m","Directions");dr.href=p.dir;dr.target="_blank";dr.rel="noopener";a.appendChild(dr);
@@ -472,21 +480,41 @@ function chips(){
   [["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["t","Toilets"],["saved","♥ Saved"]].forEach(function(x){
     var b=el("button","chip"+(cat===x[0]?" on":""),x[1]);b.onclick=function(){cat=x[0];chips();render();window.scrollTo(0,0)};C.appendChild(b)});var so=el("button","chip"+(sortNear?" on":""),"↕ Closest first");so.onclick=function(){sortNear=!sortNear;chips();render()};C.appendChild(so);
 }
-function nchips(msg){
-  var C=document.getElementById("near");C.textContent="";
-  var b=el("button","chip"+(nearMe&&me?" on":""),nearMe&&me?"Near me: on (tap to turn off)":"Sort by distance from my location");
-  b.onclick=function(){
-    if(nearMe){nearMe=false;nchips();render();return}
-    if(!navigator.geolocation){nchips("Location is not available in this browser");return}
-    b.textContent="Finding you...";
-    navigator.geolocation.getCurrentPosition(function(p){me=[p.coords.latitude,p.coords.longitude];nearMe=true;nchips();render();window.scrollTo(0,0)},function(){nchips("Location blocked. Allow location for this site in your browser settings, then try again.")},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
-  };C.appendChild(b);
-  if(nearMe&&me){var r=el("button","chip","Refresh location");r.onclick=function(){nearMe=false;b.click()};C.appendChild(r)}
-  if(msg){C.appendChild(el("span","sm",msg))}
+function fmtKm(k){return k<1?Math.round(k*100)*10+" m":k<100?k.toFixed(1)+" km":Math.round(k)+" km"}
+function hasG(){for(var k in G){if(k.indexOf(city+"|")===0)return true}return false}
+function nm(){return !!(nearMe&&me&&hasG())}
+var watchId=null,lastPos=null;
+function setMsg(t){document.getElementById("locmsg").textContent=t||""}
+function locBtn(){var b=document.getElementById("loc");b.className="chip"+(nearMe&&me?" on":"");b.textContent=nearMe?(me?"📍 Near me: on":"📍 Finding you..."):"📍 Near me"}
+function checkFar(){
+  if(!nearMe||!me){return}
+  if(!hasG()){setMsg("Near me is not set up for "+CITIES.filter(function(c){return c.id===city})[0].short+" yet, so you see times from your hotel.");return}
+  var ks=items().map(function(p){return p.km}).filter(function(k){return k!=null});
+  if(ks.length&&Math.min.apply(null,ks)>100)setMsg("You are "+fmtKm(Math.min.apply(null,ks))+" from this city, so distances here are not useful.");else setMsg("Sorted nearest first, straight-line distance from your location.");
 }
+function locOff(msg){
+  nearMe=false;me=null;lastPos=null;dst="any";
+  if(watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watchId)}watchId=null;
+  try{localStorage.removeItem("vn-near")}catch(e){}
+  setMsg(msg);locBtn();dchips();render();
+}
+function locOn(){
+  if(!navigator.geolocation){setMsg("Location is not available in this browser.");return}
+  nearMe=true;dst="any";locBtn();setMsg("Finding you...");
+  watchId=navigator.geolocation.watchPosition(function(p){
+    var n=[p.coords.latitude,p.coords.longitude],first=!me;
+    if(!first&&lastPos&&hav(lastPos[0],lastPos[1],n[0],n[1])<0.05)return;
+    me=n;lastPos=n;try{localStorage.setItem("vn-near","1")}catch(e){}
+    locBtn();dchips();render();checkFar();if(first)window.scrollTo(0,0);
+  },function(e){
+    locOff(e&&e.code===1?"Location is blocked. Allow location for this site in your browser settings, then tap Near me again.":"Could not get your location. Check that location is on, then try again.");
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+}
+document.getElementById("loc").onclick=function(){if(nearMe)locOff("");else locOn()};
 function dchips(){
   var C=document.getElementById("dist");C.textContent="";
-  DIST.forEach(function(x){var b=el("button","chip"+(dst===x[0]?" on":""),x[1]);b.onclick=function(){dst=x[0];dchips();render()};C.appendChild(b)});
+  document.getElementById("dlbl").textContent=nm()?"Distance from you":"Distance from hotel";
+  (nm()?DIST_M:DIST_H).forEach(function(x){var b=el("button","chip"+(dst===x[0]?" on":""),x[1]);b.onclick=function(){dst=x[0];dchips();render()};C.appendChild(b)});
 }
 var cityOpen=false;
 function nav(){
@@ -499,11 +527,12 @@ function nav(){
   }
   CITIES.forEach(function(c){
     var b=el("button","chip city"+(city===c.id?" on":""),c.short+" ("+c.sub+")");
-    b.onclick=function(){city=c.id;cityOpen=false;try{localStorage.setItem("vn-city",c.id)}catch(e){}nav();render();window.scrollTo(0,0)};N.appendChild(b)});
+    b.onclick=function(){city=c.id;cityOpen=false;try{localStorage.setItem("vn-city",c.id)}catch(e){}nav();dst="any";dchips();render();checkFar();window.scrollTo(0,0)};N.appendChild(b)});
 }
 document.getElementById("q").addEventListener("input",function(e){qs=e.target.value;render()});
 try{var sc=localStorage.getItem("vn-city");if(sc&&CITIES.some(function(c){return c.id===sc}))city=sc}catch(e){}
-nav();chips();nchips();dchips();render();
+nav();chips();locBtn();dchips();render();
+try{if(localStorage.getItem("vn-near")==="1"&&navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:"geolocation"}).then(function(r){if(r.state==="granted")locOn()})}}catch(e){}
 </script>
 </body>
 </html>
