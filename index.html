@@ -493,8 +493,9 @@ function copyText(t,btn){
 function items(){
   var c=CITIES.filter(function(x){return x.id===city})[0],out=[];
   D[city].forEach(function(r,i){out.push({k:city+"-"+i,cat:r[0],name:r[1],what:r[2],price:r[3],lvl:r[4],stars:r[5],rev:r[6],hrs:r[7],note:r[8],walk:r[9],drive:r[10],web:r[11],ig:r[12],map:r[13]?mapsUrl(r[13],""):mapsUrl(r[1],c.q),dir:r[13]?dirUrl(r[13],""):dirUrl(r[1],c.q),cp:r[1]+", "+c.q+", Vietnam"})});
+  if(city==="hcmc"){D.cf.forEach(function(r,i){out.push({k:"cf-"+i,gk:"cf",cat:r[0],name:r[1],what:r[2],price:r[3],lvl:r[4],stars:r[5],rev:r[6],hrs:r[7],note:r[8],walk:r[9],drive:r[10],web:r[11],ig:r[12],map:mapsUrl(r[1],c.q),dir:dirUrl(r[1],c.q),cp:r[1]+", "+c.q+", Vietnam"})})}
   T[city].forEach(function(r,i){out.push({k:city+"-t"+i,cat:"t",name:r[1],what:r[0]+" - "+r[2],price:"",lvl:"",stars:r[4],rev:r[5],hrs:r[3],note:r[6],walk:r[7],drive:r[8],web:"",ig:"",map:r[9],dir:dirUrl(r[1]+" "+r[2],c.q),cp:r[1]+", "+r[2]+", "+c.q+", Vietnam"})});
-  out.forEach(function(p){var g=G[city+"|"+p.name];p.g=g||null;p.km=(me&&g)?hav(me[0],me[1],g[0],g[1]):null});
+  out.forEach(function(p){var g=G[(p.gk||city)+"|"+p.name];p.g=g||null;p.km=(me&&g)?hav(me[0],me[1],g[0],g[1]):null});
   return out;
 }
 function render(){
@@ -504,7 +505,7 @@ function render(){
   var all=items(),ql=qs.toLowerCase();
   var shown=all.filter(function(p){
     if(cat==="saved"&&!saved[p.k])return false;
-    if(cat!=="all"&&cat!=="saved"&&p.cat!==cat)return false;
+    if(cat==="f"){if("yerbv".indexOf(p.cat)<0||p.gk!=="cf")return false}else if(cat!=="all"&&cat!=="saved"&&p.cat!==cat)return false;
     if(!inDist(p))return false;
     if(ql&&(p.name+" "+p.what+" "+p.note+" "+p.hrs).toLowerCase().indexOf(ql)<0)return false;
     return true;
@@ -548,7 +549,7 @@ function render(){
 }
 function chips(){
   var C=document.getElementById("chips");C.textContent="";
-  var L=city==="cf"?[["all","All"],["y","Specialty coffee"],["e","Egg coffee"],["v","Vietnamese style"],["r","Rooftop and views"],["b","Brunch and bakery"],["saved","♥ Saved"]]:[["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["m","Convenience"],["t","Toilets"],["saved","♥ Saved"]];
+  var L=city==="cf"?[["all","All"],["y","Specialty coffee"],["e","Egg coffee"],["v","Vietnamese style"],["r","Rooftop and views"],["b","Brunch and bakery"],["saved","♥ Saved"]]:[["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["m","Convenience"]].concat(city==="hcmc"?[["f","Cafes"]]:[]).concat([["t","Toilets"],["saved","♥ Saved"]]);
   L.forEach(function(x){
     var b=el("button","chip"+(cat===x[0]?" on":""),x[1]);b.onclick=function(){cat=x[0];chips();render();window.scrollTo(0,0)};C.appendChild(b)});var so=el("button","chip"+(sortNear?" on":""),"↕ Closest first");so.onclick=function(){sortNear=!sortNear;chips();render()};C.appendChild(so);
 }
