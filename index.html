@@ -46,6 +46,8 @@ main{padding:12px 14px}
 .sm b{color:var(--ink);font-weight:600}
 .act{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
 .btn{flex:1;min-width:84px;text-align:center;padding:10px 8px;border-radius:12px;font-size:14.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+.btn.ok{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.btn{font-family:inherit;cursor:pointer}
 .btn.m{background:var(--acc);border-color:var(--acc);color:#fff}
 .warn{color:var(--warn)}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
@@ -394,10 +396,15 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function isNum(v){return v!==""&&!isNaN(Number(v))}
 function dirUrl(n,c){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(n+" "+c)}
 function mapsUrl(n,c){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+c)}
+function copyText(t,btn){
+  var done=function(){var o=btn.textContent;btn.textContent="Copied";btn.classList.add("ok");setTimeout(function(){btn.textContent=o;btn.classList.remove("ok")},1500)};
+  var fb=function(){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");done()}catch(e){btn.textContent="Press and hold to copy"}document.body.removeChild(ta)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else fb();
+}
 function items(){
   var c=CITIES.filter(function(x){return x.id===city})[0],out=[];
-  D[city].forEach(function(r,i){out.push({k:city+"-"+i,cat:r[0],name:r[1],what:r[2],price:r[3],lvl:r[4],stars:r[5],rev:r[6],hrs:r[7],note:r[8],walk:r[9],drive:r[10],web:r[11],ig:r[12],map:mapsUrl(r[1],c.q),dir:dirUrl(r[1],c.q)})});
-  T[city].forEach(function(r,i){out.push({k:city+"-t"+i,cat:"t",name:r[1],what:r[0]+" - "+r[2],price:"",lvl:"",stars:r[4],rev:r[5],hrs:r[3],note:r[6],walk:r[7],drive:r[8],web:"",ig:"",map:r[9],dir:dirUrl(r[1]+" "+r[2],c.q)})});
+  D[city].forEach(function(r,i){out.push({k:city+"-"+i,cat:r[0],name:r[1],what:r[2],price:r[3],lvl:r[4],stars:r[5],rev:r[6],hrs:r[7],note:r[8],walk:r[9],drive:r[10],web:r[11],ig:r[12],map:mapsUrl(r[1],c.q),dir:dirUrl(r[1],c.q),cp:r[1]+", "+c.q+", Vietnam"})});
+  T[city].forEach(function(r,i){out.push({k:city+"-t"+i,cat:"t",name:r[1],what:r[0]+" - "+r[2],price:"",lvl:"",stars:r[4],rev:r[5],hrs:r[3],note:r[6],walk:r[7],drive:r[8],web:"",ig:"",map:r[9],dir:dirUrl(r[1]+" "+r[2],c.q),cp:r[1]+", "+r[2]+", "+c.q+", Vietnam"})});
   return out;
 }
 function render(){
@@ -440,6 +447,7 @@ function render(){
     if(p.note)d.appendChild(el("div","sm"+(/unverified|NOT confirmed|unreliable|dirty|Low rating/i.test(p.note)?" warn":""),p.note));
     var a=el("div","act"),b=el("a","btn m","Maps");b.href=p.map;b.target="_blank";b.rel="noopener";a.appendChild(b);
     var dr=el("a","btn m","Directions");dr.href=p.dir;dr.target="_blank";dr.rel="noopener";a.appendChild(dr);
+    var cb=el("button","btn","Copy address");cb.onclick=function(){copyText(p.cp,cb)};a.appendChild(cb);
     if(p.web){var w=el("a","btn","Website");w.href=p.web;w.target="_blank";w.rel="noopener";a.appendChild(w)}
     if(p.ig){var g=el("a","btn","Instagram");g.href=p.ig;g.target="_blank";g.rel="noopener";a.appendChild(g)}
     d.appendChild(a);L.appendChild(d);
