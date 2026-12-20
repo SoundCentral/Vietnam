@@ -64,7 +64,8 @@ var CITIES=[
 {id:"hcmc",name:"Ho Chi Minh City",short:"Saigon",sub:"19-24 Dec",dates:"19-24 Dec 2026",from:"Silverland May Hotel",q:"Ho Chi Minh City"},
 {id:"cr",name:"Cam Ranh",short:"Cam Ranh",sub:"24-29 Dec",dates:"24-29 Dec 2026",from:"Radisson Blu Resort",q:"Cam Ranh"},
 {id:"nt",name:"Nha Trang day trips",short:"Nha Trang",sub:"day trips",dates:"day trips from Cam Ranh, 24-29 Dec",from:"Radisson Blu Resort (assumed)",q:"Nha Trang"},
-{id:"ha",name:"Hoi An",short:"Hoi An",sub:"29 Dec-3 Jan",dates:"29 Dec 2026 - 3 Jan 2027",from:"Lantana Riverside",q:"Hoi An"}
+{id:"ha",name:"Hoi An",short:"Hoi An",sub:"29 Dec-3 Jan",dates:"29 Dec 2026 - 3 Jan 2027",from:"Lantana Riverside",q:"Hoi An"},
+{id:"nz",name:"Nguyen Trai Street",short:"Nguyen Trai",sub:"clothes",dates:"Clothes shops, District 1",from:"Silverland May Hotel (not yet checked)",q:"Ho Chi Minh City"}
 ];
 var CATS={s:"Street food",n:"Nice dining",c:"Casual dining",k:"Shopping",u:"Things to do",t:"Toilets"};
 /* row: [cat,name,what,price,level,stars,reviews,hours,note,walk,drive,website,instagram] */
@@ -129,16 +130,6 @@ hcmc:[
 ["k","Russian Market","Two floors of t-shirts, pants and jackets, mostly marked prices","","","4.1","5,048","9 AM-7 PM","Cheaper than most, little bargaining needed","6","5","",""],
 ["k","An Dong Market","Fabrics, cheaper clothing, shoes, handicrafts; less English","","","4.1","10,620","6 AM-6 PM","Better prices than Ben Thanh, bargain","68","16","",""],
 ["k","Ben Thanh Market","Clothing, souvenirs, handicrafts; the most touristy market","","","4.0","89,491","Daytime","Haggle hard, vendors are pushy","16","7","",""],
-["k","TinFour Clothing","Women's fashion boutique on Nguyen Trai","","","","","Not checked","134 Nguyen Trai, Ben Thanh. Rating not checked","","","https://tinfour.com/","https://www.instagram.com/tinfour.store"],
-["k","Secodee","Fashion boutique on Nguyen Trai","","","","","Not checked","134 Nguyen Trai, Pham Ngu Lao. Same number as TinFour, confirm on Maps","","","",""],
-["k","Cara Club","Vietnamese heritage-inspired fashion","","","","","Not checked","144 Nguyen Trai, Ben Thanh. Rating not checked","","","",""],
-["k","Dottie","Women's casual and chic outfits","","","","","Not checked","170 Nguyen Trai, Ben Thanh. Rating not checked","","","",""],
-["k","LEN Clothing","Youthful, trendy women's clothing","","","","","9 AM-9 PM","257 Nguyen Trai, Nguyen Cu Trinh. Rating not checked","","","",""],
-["k","LSOUL","K-pop-style streetwear: cropped jackets, cargo pants, corset tops","","","","","Not checked","257B Nguyen Trai. Rating not checked","","","",""],
-["k","Dear Jose","Fashion boutique near Pham Ngu Lao","","","","","Not checked","49A Nguyen Trai. Rating not checked","","","","https://www.instagram.com/dearjose.xo"],
-["k","Kido Studiowear","Studio-style wear","","","","","Not checked","52 Nguyen Trai, Pham Ngu Lao. Rating not checked","","","","https://www.instagram.com/kidostudiowear"],
-["k","Nosbyn","Fashion store on Nguyen Trai","","","","","10 AM-10 PM","28 Nguyen Trai. Rating not checked","","","https://nosbyn.com/",""],
-["k","Miều Fashionista","Casual and chic women's clothing","","","","","Not checked","64 Nguyen Trai, Ben Thanh. Rating not checked","","","",""],
 ["u","Jade Emperor Pagoda","Taoist and Buddhist temple with carved wood and deity statues","","","4.7","2,224","7 AM-6 PM","Busiest Sunday mornings","26","10","",""],
 ["u","Chùa Chantarangsay","Khmer-style pagoda","","","4.7","804","7 AM-9 PM","Quiet most of the week","39","13","",""],
 ["u","Chùa Vạn Phật","Ornate hall with thousands of small statues","","","4.7","3,035","7 AM-7 PM","Busy weekdays","68","16","",""],
@@ -334,6 +325,18 @@ ha:[
 ["u","My Son Sanctuary","UNESCO Cham temple ruins in a valley, about an hour from Hoi An","","","4.5","8,273","6 AM-5 PM","Cash only, go early","","61","",""],
 ["u","Marble Mountains (Da Nang)","Five hills with caves, pagodas and viewpoints, a short drive north","","","4.4","44,240","7 AM-5:30 PM","Go in the evening to avoid crowds","","38","",""],
 ["u","Golden Bridge (Ba Na Hills)","Pedestrian bridge held up by giant stone hands in the mountains","","","4.6","15,988","8 AM-7 PM","Day trip from Hoi An, buy tickets in advance","","86","",""]
+],
+nz:[
+["k","TinFour Clothing","Women's fashion boutique on Nguyen Trai","","","","","Not checked","134 Nguyen Trai, Ben Thanh. Rating not checked","","","https://tinfour.com/","https://www.instagram.com/tinfour.store"],
+["k","Secodee","Fashion boutique on Nguyen Trai","","","","","Not checked","134 Nguyen Trai, Pham Ngu Lao. Same number as TinFour, confirm on Maps","","","",""],
+["k","Cara Club","Vietnamese heritage-inspired fashion","","","","","Not checked","144 Nguyen Trai, Ben Thanh. Rating not checked","","","",""],
+["k","Dottie","Women's casual and chic outfits","","","","","Not checked","170 Nguyen Trai, Ben Thanh. Rating not checked","","","",""],
+["k","LEN Clothing","Youthful, trendy women's clothing","","","","","9 AM-9 PM","257 Nguyen Trai, Nguyen Cu Trinh. Rating not checked","","","",""],
+["k","LSOUL","K-pop-style streetwear: cropped jackets, cargo pants, corset tops","","","","","Not checked","257B Nguyen Trai. Rating not checked","","","",""],
+["k","Dear Jose","Fashion boutique near Pham Ngu Lao","","","","","Not checked","49A Nguyen Trai. Rating not checked","","","","https://www.instagram.com/dearjose.xo"],
+["k","Kido Studiowear","Studio-style wear","","","","","Not checked","52 Nguyen Trai, Pham Ngu Lao. Rating not checked","","","","https://www.instagram.com/kidostudiowear"],
+["k","Nosbyn","Fashion store on Nguyen Trai","","","","","10 AM-10 PM","28 Nguyen Trai. Rating not checked","","","https://nosbyn.com/",""],
+["k","Miều Fashionista","Casual and chic women's clothing","","","","","Not checked","64 Nguyen Trai, Ben Thanh. Rating not checked","","","",""]
 ]
 };
 /* toilets: [type,name,address,hours,stars,reviews,note,walk,drive,mapsUrl] */
@@ -381,7 +384,8 @@ ha:[
 ["Public toilet","Town restroom, Cao Hong Lanh","1 Cao Hong Lanh / 59B Nguyen Thi Minh Khai","","4.2","8","Very few reviews","38","13",M+"8484514229367663752"],
 ["Public toilet","Public toilet, Hai Ba Trung","659 Hai Ba Trung","7AM-9PM","2.3","22","Low rating","33","12",M+"12360858314318396995"],
 ["Beach restrooms","An Bang Beach","Hai Ba Trung, Hoi An Tay","24 hours","4.3","20,895","Public restrooms and showers listed; plus beach cafes","","12",M+"17081483334039810543"]
-]
+],
+nz:[]
 };
 var city="hcmc",cat="all",qs="",saved={},sortNear=true;
 try{saved=JSON.parse(localStorage.getItem("vn-saved")||"{}")}catch(e){saved={}}
@@ -410,7 +414,7 @@ function render(){
   if(sortNear){var nv=function(v){return isNum(v)?Number(v):1e9};shown.sort(function(a,b){return (nv(a.drive)-nv(b.drive))||(nv(a.walk)-nv(b.walk))})}
   document.getElementById("cnt").textContent=shown.length+" place"+(shown.length===1?"":"s");
   var note=document.getElementById("note");
-  note.textContent=(city==="cr"?"Cam Ranh and Nha Trang times are by car from the Radisson Blu Resort (estimates, not routed). Nha Trang is about an hour away.":city==="nt"?"All Nha Trang drive times are from the Radisson Blu Resort, about an hour each way. Google ratings use the stars shown; check before you go.":"Walk and drive times are straight-line estimates from your hotel, not routed times.")+" Tap Directions for live routed times from where you are.";
+  note.textContent=(city==="nz"?"Clothes shops on Nguyen Trai, District 1, near Ben Thanh and Pham Ngu Lao. Ratings and times are not checked: tap Maps or Directions.":city==="cr"?"Cam Ranh and Nha Trang times are by car from the Radisson Blu Resort (estimates, not routed). Nha Trang is about an hour away.":city==="nt"?"All Nha Trang drive times are from the Radisson Blu Resort, about an hour each way. Google ratings use the stars shown; check before you go.":"Walk and drive times are straight-line estimates from your hotel, not routed times.")+" Tap Directions for live routed times from where you are.";
   var L=document.getElementById("list");L.textContent="";
   if(!shown.length){L.appendChild(el("div","empty","Nothing here. Try another filter or clear the search."));return}
   shown.forEach(function(p){
