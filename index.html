@@ -79,7 +79,7 @@ var CITIES=[
 {id:"cf",name:"Cafes",short:"Cafes",sub:"Saigon",dates:"Cafes in Ho Chi Minh City",from:"Silverland May Hotel",q:"Ho Chi Minh City"},
 {id:"nz",name:"Nguyen Trai Street",short:"Nguyen Trai",sub:"clothes",dates:"Clothes shops, District 1",from:"Silverland May Hotel (not yet checked)",q:"Ho Chi Minh City"}
 ];
-var CATS={y:"Specialty coffee",e:"Egg coffee",r:"Rooftop and views",b:"Brunch and bakery",v:"Vietnamese style",s:"Street food",n:"Nice dining",c:"Casual dining",k:"Shopping",u:"Things to do",t:"Toilets"};
+var CATS={y:"Specialty coffee",e:"Egg coffee",r:"Rooftop and views",b:"Brunch and bakery",v:"Vietnamese style",s:"Street food",n:"Nice dining",c:"Casual dining",k:"Shopping",u:"Things to do",m:"Convenience stores",t:"Toilets"};
 /* row: [cat,name,what,price,level,stars,reviews,hours,note,walk,drive,website,instagram] */
 var D={
 hcmc:[
@@ -187,7 +187,13 @@ hcmc:[
 ["u","DIY House (pottery and crafts)","Hands-on pottery and craft workshops, 187/3 Hai Ba Trung","","","4.9","849","Mon-Fri, Sun 10 AM-7 PM; Sat 10 AM-9 PM","Friendly, patient staff","20","9","",""],
 ["u","Ceramic Club Saigon","Pottery wheel and hand-building classes, all levels","","","4.8","364","Mon-Fri 9:30 AM-5:30 PM; Sat-Sun 9:30 AM-9:30 PM","Kiln firing takes time, so plan ahead if you leave soon","48","15","",""],
 ["u","The Original Vespa Adventures","Guided Vespa food and city tours through Saigon streets","","","5.0","4,804","8 AM-10 PM","Tour operator. The meeting point may differ from the office at 169A De Tham, so confirm when booking","","","https://vespaadventures.com/",""],
-["u","KissTour (motorbike food and city tours)","Motorbike city and street food tours led by female drivers","","","5.0","2,214","6:30 AM-10 PM","Tour operator. Confirm the meeting point when booking","","","https://kisstour.com/",""]
+["u","KissTour (motorbike food and city tours)","Motorbike city and street food tours led by female drivers","","","5.0","2,214","6:30 AM-10 PM","Tour operator. Confirm the meeting point when booking","","","https://kisstour.com/",""],
+["m","Circle K","24-hour chain; most stores have air-conditioned seating and free Wi-Fi. Snacks, drinks and quick food","","","","","Most stores 24 hours","Largest foreign chain in Vietnam and very common in District 1. Maps shows the closest to your hotel; exact store not checked","","","https://www.circlek.com.vn/","","Circle K near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["m","FamilyMart","Japanese chain, rated well for food quality and cleanliness in a customer survey","","","","","Usually 24 hours","Most stores are in Ho Chi Minh City. One listed branch: 49 Bui Thi Xuan, Pham Ngu Lao (confirm on Maps)","","","","","FamilyMart near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["m","GS25","Korean chain; Korean snacks, instant noodles and drinks","","","","","Usually 24 hours","Almost all stores are in Ho Chi Minh City and Hanoi. Exact store not checked","","","","","GS25 near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["m","7-Eleven","Ready meals, drinks and snacks","","","","","Not checked","Mostly in Ho Chi Minh City. Exact store not checked","","","","","7-Eleven near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["m","Ministop","Japanese (Aeon) chain with quick food and drinks","","","","","Usually 24 hours","Most stores are in Ho Chi Minh City and the south. Exact store not checked","","","","","Ministop near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"],
+["m","WinMart+","Vietnamese mini-supermarket: more of a small grocery, with fresh produce and local products","","","","","Not checked","Good for water and groceries. Its newer WiN ON 24-hour format has only a few outlets so far. Exact store not checked","","","https://www.winmart.vn/","","WinMart+ near Silverland May Hotel, 28-30 Thi Sach, Ho Chi Minh City"]
 ],
 cr:[
 ["n","Panorama (Mövenpick Resort)","All-day dining with pool and sea view, strong seafood","Not listed","$$$*","4.8","432","Breakfast listed 6-10:30 AM","Only breakfast hours are listed, check for dinner","4","4","https://movenpickresortcamranh.com/dining-new/panorama-restaurant/",""],
@@ -220,7 +226,10 @@ cr:[
 ["u","Fairy Stream Sheep Farm","Grassland with free-roaming sheep, a wooden bridge, sunset tower and photo spots","Entry 50,000","","4.2","2,001","7:30 AM-5:30 PM","Cash only, quieter on weekdays","","63","",""],
 ["u","Hon Ba Nature Reserve","Hiking trails to cascades and natural pools, picnic tables","","","4.4","1,410","Not listed","Inland and a long trip, plan a full day","","58","",""],
 ["u","Cam Loi Market","Busy local market for everyday Cam Ranh life","","","4.0","197","5 AM-7 PM","Go in the morning, no wheelchair parking","","38","",""],
-["u","Cam Ranh Martyrs Memorial","War memorial honouring local heroes, open grounds","","","4.3","245","Not listed","Short quiet stop","","36","",""]
+["u","Cam Ranh Martyrs Memorial","War memorial honouring local heroes, open grounds","","","4.3","245","Not listed","Short quiet stop","","36","",""],
+["m","Dong Ho Mart 24/7","Minimarket open all hours, the closest confirmed one to the resort","","","4.4","304","24 hours","39 Pham Van Dong, Cam Lam. Restroom listed","","13","","",""],
+["m","WinMart Cam Ranh","Larger supermarket-style shop for groceries and drinks","","","4.1","204","8 AM-10 PM","2067 Hung Vuong, Cam Linh. Far south, near Cam Ranh city. Restroom listed","","34","","",""],
+["m","Anything closer to the resort","Check for a shop nearer than Dong Ho Mart","","","","","Not checked","No chain store confirmed near the resort. Tap Maps to look","","","","","convenience store near Radisson Blu Resort Cam Ranh"]
 ],
 nt:[
 ["s","Bánh mì Út Thương","Cheap homemade banh mi near the night market","Under 100,000","$","4.9","1,017","7:30 AM-9:15 PM","Credit cards accepted","","60","https://banhmiutthuong.vn/","https://www.instagram.com/banhmiutthuong/"],
@@ -297,7 +306,10 @@ nt:[
 ["u","Vinpearl Harbour Nha Trang","Cable car terminal and harbour to Hon Tre island, day and night views","","","4.7","1,807","Open 24 hours","Tickets often include food vouchers, busy Saturday","","55","",""],
 ["u","Con Sẻ Tre Tourist Village","Bamboo-built village on Hon Tre island with beach and resorts","","","4.1","934","7 AM-5:30 PM","Buy tickets in advance","","55","",""],
 ["u","Suoi Do Pagoda","Buddhist temple in the hills outside Nha Trang","","","4.6","1,161","Open 24 hours","Busiest Friday morning to Sunday afternoon","","65","",""],
-["u","Trúc Lâm Phụng Thuỷ Sơn","Serene Buddhist temple west of Nha Trang","","","4.6","398","8 AM-5 PM","Quiet on weekdays, busy at weekends","","60","",""]
+["u","Trúc Lâm Phụng Thuỷ Sơn","Serene Buddhist temple west of Nha Trang","","","4.6","398","8 AM-5 PM","Quiet on weekdays, busy at weekends","","60","",""],
+["m","Circle K (Nha Trang)","24-hour chain with seating and Wi-Fi at most stores","","","","","Most stores 24 hours","Chain is present in Nha Trang; exact store not checked. Handy when you are out in town","","","https://www.circlek.com.vn/","","Circle K Nha Trang Tran Phu"],
+["m","GS25 (Nha Trang)","Korean snacks, instant noodles and drinks","","","","","Usually 24 hours","Chain is present in Nha Trang; exact store not checked","","","","","GS25 Nha Trang Tran Phu"],
+["m","WinMart+ (Nha Trang)","Mini-supermarket for water, snacks and groceries","","","","","Not checked","Exact store not checked","","","https://www.winmart.vn/","","WinMart+ Nha Trang Tran Phu"]
 ],
 ha:[
 ["s","Cao Lầu Thương","Chewy cao lau noodles","Under 100,000","$","5.0","689","10:30 AM-9:30 PM","Cash only","","","",""],
@@ -355,7 +367,9 @@ ha:[
 ["u","Happy Smile Lantern","Lantern workshop and shop in the Old Town","","","5.0","1,071","Sat opens 12 AM-9 PM; other days 8 AM-9 PM","Make your own or buy ready-made","27","10","",""],
 ["u","My Son Sanctuary","UNESCO Cham temple ruins in a valley, about an hour from Hoi An","","","4.5","8,273","6 AM-5 PM","Cash only, go early","","61","",""],
 ["u","Marble Mountains (Da Nang)","Five hills with caves, pagodas and viewpoints, a short drive north","","","4.4","44,240","7 AM-5:30 PM","Go in the evening to avoid crowds","","38","",""],
-["u","Golden Bridge (Ba Na Hills)","Pedestrian bridge held up by giant stone hands in the mountains","","","4.6","15,988","8 AM-7 PM","Day trip from Hoi An, buy tickets in advance","","86","",""]
+["u","Golden Bridge (Ba Na Hills)","Pedestrian bridge held up by giant stone hands in the mountains","","","4.6","15,988","8 AM-7 PM","Day trip from Hoi An, buy tickets in advance","","86","",""],
+["m","WinMart+ (Hoi An)","Mini-supermarket; at least one Hoi An store is reported to be open 24 hours","","","","","Not checked","Your best late-night option. Hoi An has few chains beyond WinMart+ and Bach Hoa Xanh. Exact store not checked","","","https://www.winmart.vn/","","WinMart+ near Lantana Riverside Hoi An, 52 Huyen Tran Cong Chua"],
+["m","Bach Hoa Xanh (Hoi An)","Grocery chain for water, snacks and basics","","","","","Not checked","Exact store not checked","","","https://www.bachhoaxanh.com/","","Bach Hoa Xanh near Lantana Riverside Hoi An, 52 Huyen Tran Cong Chua"]
 ],
 cf:[
 ["y","Lacàph Coffee Bar","Specialty coffee bar on the second floor next to a cigar lounge. Salted coffee, egg coffee, pour-overs","Under 100,000","$","4.9","1,355","9 AM-6:30 PM","Hidden upstairs on Dong Khoi","6","5","https://www.lacaph.com/",""],
@@ -478,7 +492,7 @@ function copyText(t,btn){
 }
 function items(){
   var c=CITIES.filter(function(x){return x.id===city})[0],out=[];
-  D[city].forEach(function(r,i){out.push({k:city+"-"+i,cat:r[0],name:r[1],what:r[2],price:r[3],lvl:r[4],stars:r[5],rev:r[6],hrs:r[7],note:r[8],walk:r[9],drive:r[10],web:r[11],ig:r[12],map:mapsUrl(r[1],c.q),dir:dirUrl(r[1],c.q),cp:r[1]+", "+c.q+", Vietnam"})});
+  D[city].forEach(function(r,i){out.push({k:city+"-"+i,cat:r[0],name:r[1],what:r[2],price:r[3],lvl:r[4],stars:r[5],rev:r[6],hrs:r[7],note:r[8],walk:r[9],drive:r[10],web:r[11],ig:r[12],map:r[13]?mapsUrl(r[13],""):mapsUrl(r[1],c.q),dir:r[13]?dirUrl(r[13],""):dirUrl(r[1],c.q),cp:r[1]+", "+c.q+", Vietnam"})});
   T[city].forEach(function(r,i){out.push({k:city+"-t"+i,cat:"t",name:r[1],what:r[0]+" - "+r[2],price:"",lvl:"",stars:r[4],rev:r[5],hrs:r[3],note:r[6],walk:r[7],drive:r[8],web:"",ig:"",map:r[9],dir:dirUrl(r[1]+" "+r[2],c.q),cp:r[1]+", "+r[2]+", "+c.q+", Vietnam"})});
   out.forEach(function(p){var g=G[city+"|"+p.name];p.g=g||null;p.km=(me&&g)?hav(me[0],me[1],g[0],g[1]):null});
   return out;
@@ -534,7 +548,7 @@ function render(){
 }
 function chips(){
   var C=document.getElementById("chips");C.textContent="";
-  var L=city==="cf"?[["all","All"],["y","Specialty coffee"],["e","Egg coffee"],["v","Vietnamese style"],["r","Rooftop and views"],["b","Brunch and bakery"],["saved","♥ Saved"]]:[["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["t","Toilets"],["saved","♥ Saved"]];
+  var L=city==="cf"?[["all","All"],["y","Specialty coffee"],["e","Egg coffee"],["v","Vietnamese style"],["r","Rooftop and views"],["b","Brunch and bakery"],["saved","♥ Saved"]]:[["all","All"],["s","Street food"],["n","Nice dining"],["c","Casual"],["k","Shopping"],["u","Things to do"],["m","Convenience"],["t","Toilets"],["saved","♥ Saved"]];
   L.forEach(function(x){
     var b=el("button","chip"+(cat===x[0]?" on":""),x[1]);b.onclick=function(){cat=x[0];chips();render();window.scrollTo(0,0)};C.appendChild(b)});var so=el("button","chip"+(sortNear?" on":""),"↕ Closest first");so.onclick=function(){sortNear=!sortNear;chips();render()};C.appendChild(so);
 }
