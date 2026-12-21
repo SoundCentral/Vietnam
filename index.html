@@ -81,6 +81,9 @@ var CITIES=[
 {id:"nz",name:"Nguyen Trai Street",short:"Nguyen Trai",sub:"clothes",dates:"Clothes shops, District 1",from:"Silverland May Hotel (not yet checked)",q:"Ho Chi Minh City"}
 ];
 var CATS={y:"Specialty coffee",e:"Egg coffee",r:"Rooftop and views",b:"Brunch and bakery",v:"Vietnamese style",s:"Street food",n:"Nice dining",c:"Casual dining",k:"Shopping",u:"Sights and tours",g:"Museums",w:"Nature",i:"Interactive",m:"Convenience stores",t:"Toilets",a:"ATMs",x:"Second-hand luxury"};
+var DISTR={"Été Project":"District 3","Inspirée Vintage":"District 1","111 Concept Store":"District 1","THUY DESIGN HOUSE":"District 1","Rue Miche Boutique":"District 1","Mauve":"District 1","Lơ Boutique":"District 1","Binh Tay Market":"District 6","Tan Dinh Market":"District 1","Xom Chieu Market":"District 4","Tan Binh Market":"Tan Binh","Saigon Square":"District 1","Russian Market":"District 1","An Dong Market":"District 5","Ben Thanh Market":"District 1","Myn Vân (second-hand designer, consignment)":"Phu Nhuan / District 1 (unconfirmed)","LABB (mid-range designer consignment)":"District 3","The Next Consignment Service":"District 1"};
+var DORDER=["District 1","District 3","District 4","District 5","District 6","Tan Binh","Phu Nhuan / District 1 (unconfirmed)"];
+function dOf(p){return DISTR[p.name]||"District not checked"}
 /* row: [cat,name,what,price,level,stars,reviews,hours,note,walk,drive,website,instagram] */
 var D={
 hcmc:[
@@ -524,7 +527,7 @@ function render(){
     return true;
   });
   if(nm()){shown.sort(function(a,b){return (a.km==null?1e9:a.km)-(b.km==null?1e9:b.km)})}else if(sortNear){var nv=function(v){return isNum(v)?Number(v):1e9};shown.sort(function(a,b){return (nv(a.drive)-nv(b.drive))||(nv(a.walk)-nv(b.walk))})}
-  if(cat==="k")shown.sort(function(a,b){return (a.cat==="x"?0:1)-(b.cat==="x"?0:1)});
+  if(cat==="k"){var di=function(p){var i=DORDER.indexOf(dOf(p));return i<0?99:i};shown.sort(function(a,b){return (di(a)-di(b))||((a.cat==="x"?0:1)-(b.cat==="x"?0:1))})}
   if(cat==="saved"){var co=Object.keys(CATS);shown.sort(function(a,b){return co.indexOf(a.cat)-co.indexOf(b.cat)})}
   window.lastShown=shown;document.getElementById("cnt").textContent=shown.length+" place"+(shown.length===1?"":"s");
   var note=document.getElementById("note");
@@ -532,7 +535,8 @@ function render(){
   var L=document.getElementById("list");L.textContent="";var lastC=null;
   if(!shown.length){L.appendChild(el("div","empty","Nothing here. Try another filter or clear the search."));return}
   shown.forEach(function(p){
-    if(cat==="saved"&&p.cat!==lastC){lastC=p.cat;var hd=el("div","lbl",CATS[p.cat]);hd.style.margin="14px 2px 8px";L.appendChild(hd)}
+    var grp=cat==="saved"?CATS[p.cat]:(cat==="k"?dOf(p):null);
+    if(grp&&grp!==lastC){lastC=grp;var hd=el("div","lbl",grp);hd.style.margin="14px 2px 8px";L.appendChild(hd)}
     var d=el("div","card"),top=el("div","top");
     top.appendChild(el("div","nm",p.name));
     var s=el("button","save"+(saved[p.k]?" on":""),saved[p.k]?"♥":"♡");
@@ -541,6 +545,7 @@ function render(){
     top.appendChild(s);d.appendChild(top);
     var m=el("div","meta");
     m.appendChild(el("span","tag",CATS[p.cat]));
+    if(DISTR[p.name]&&(p.cat==="k"||p.cat==="x"))m.appendChild(el("span","tag p",DISTR[p.name]));
     if(p.stars&&isNum(p.stars))m.appendChild(el("span","tag p","★ "+p.stars+(p.rev?" ("+p.rev+")":"")));
     if(nm()&&p.km!=null)m.appendChild(el("span","tag p","📍 "+fmtKm(p.km)));
     if(p.lvl&&p.lvl!=="-")m.appendChild(el("span","tag p",p.lvl));
