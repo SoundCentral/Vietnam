@@ -635,10 +635,10 @@ function nav(){
   }
   CITIES.forEach(function(c){
     var b=el("button","chip city"+(city===c.id?" on":""),c.short+" ("+c.sub+")");
-    b.onclick=function(){city=c.id;cityOpen=false;try{localStorage.setItem("vn-city",c.id)}catch(e){}nav();dst="any";cat="all";sel={};chips();dchips();render();checkFar();window.scrollTo(0,0)};N.appendChild(b)});
+    b.onclick=function(){city=c.id;cityOpen=false;try{localStorage.setItem("vn-city2",c.id)}catch(e){}nav();dst="any";cat="all";sel={};chips();dchips();render();checkFar();window.scrollTo(0,0)};N.appendChild(b)});
 }
 document.getElementById("q").addEventListener("input",function(e){qs=e.target.value;render()});
-try{var sc=localStorage.getItem("vn-city");if(sc&&CITIES.some(function(c){return c.id===sc}))city=sc}catch(e){}
+try{var sc=localStorage.getItem("vn-city2");if(sc&&CITIES.some(function(c){return c.id===sc}))city=sc}catch(e){}
 nav();chips();locBtn();dchips();render();
 try{if(localStorage.getItem("vn-near")==="1"&&navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:"geolocation"}).then(function(r){if(r.state==="granted")locOn()})}}catch(e){}
 </script>
