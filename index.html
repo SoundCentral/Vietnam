@@ -561,7 +561,7 @@ function render(){
     var m=el("div","meta");
     m.appendChild(el("span","tag",CATS[p.cat]));
     if(DISTR[p.name]&&(p.cat==="k"||p.cat==="x"))m.appendChild(el("span","tag p",DISTR[p.name]));
-    if(p.stars&&isNum(p.stars))m.appendChild(el("span","tag p","⭐ "+p.stars+(p.rev?" ("+p.rev+")":"")));
+    if(p.stars&&isNum(p.stars))m.appendChild(el("span","tag p","★ "+p.stars+(p.rev?" ("+p.rev+")":"")));
     if(nm()&&p.km!=null)m.appendChild(el("span","tag p","📍 "+fmtKm(p.km)));
     if(p.lvl&&p.lvl!=="-")m.appendChild(el("span","tag p",p.lvl));
     d.appendChild(m);
